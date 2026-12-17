@@ -1,0 +1,16 @@
+{
+  "name": "playground-css",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A lightweight, dependency-free CSS foundation for developer playgrounds.",
+  "license": "MIT",
+  "scripts": {
+    "build": "lightningcss --minify playground.css -o playground.min.css"
+  },
+  "devDependencies": {
+    "lightningcss-cli": "1.33.0"
+  },
+  "allowScripts": {
+    "lightningcss-cli@1.33.0": true
+  }
+}

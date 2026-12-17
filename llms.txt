@@ -1,0 +1,52 @@
+# Playground.css
+
+> Playground.css is a lightweight, open-source, dependency-free CSS foundation for developer playgrounds and standalone web tools. It styles semantic HTML with native browser capabilities, without requiring JavaScript, a framework, external fonts or a build step.
+
+The stylesheet is distributed under the MIT license. It is intended for standalone pages, not as an isolated widget stylesheet to mix into an existing design system.
+
+The CSS architecture has four cascade layers, in this order: `playground.foundation`, `playground.components`, `playground.layout` and `playground.utilities`. Public CSS classes and custom properties use the `pg-` and `--pg-` prefixes, respectively.
+
+Important usage notes:
+
+- Start with semantic HTML and add classes only where needed.
+- Later cascade layers override earlier layers for normal declarations. Unlayered application styles take precedence over normal layered declarations. Use custom properties rather than replacing component styles when possible.
+- Customize colors, typography, spacing and dimensions with CSS custom properties.
+- The system color scheme is the default. Use `data-theme="light"`, `data-theme="dark"` or `data-theme="auto"` on the root or a subtree. Leave the root attribute unset when using the CSS-only `pg-theme-switch`. Its radio inputs must be nested in their labels.
+- Native controls, dialogs and popovers retain their browser behavior. Application-specific logic is the caller's responsibility.
+- Newer capabilities, including anchored popovers, content-sized textareas, customizable selects, container queries and transitions, use progressive enhancement.
+- Radio-based tabs require adjacent radio, label and panel siblings; they are not a scripted ARIA tab widget. Keep native controls and overlay semantics.
+- Consult the readable stylesheet for authoritative class names, token definitions and cascade behavior.
+
+## Documentation
+
+- [Home](https://github.com/openpotato/playground.css/wiki/Home): Introduction, installation, getting started and the four cascade layers.
+- [Foundation](https://github.com/openpotato/playground.css/wiki/Foundation): Semantic HTML, cascade precedence, document defaults, typography, media, code and keyboard focus.
+- [Components](https://github.com/openpotato/playground.css/wiki/Components): Panels, notes, previews, badges, buttons, theme switch, tables, tabs, disclosures, dialogs and popovers.
+- [Form Controls](https://github.com/openpotato/playground.css/wiki/Form-Controls): Native inputs, textareas, selects, checkbox and radio groups, validation, supporting text and forms.
+- [Layout](https://github.com/openpotato/playground.css/wiki/Layout): Page shell, containers, stacks, inline layouts, toolbars, actions, responsive grids, split views, form fields and scroll regions.
+- [Utilities](https://github.com/openpotato/playground.css/wiki/Utilities): Complete utility reference for flexbox, grid columns and spans, alignment, sizing, overflow, container queries, typography, surfaces, spacing and visibility.
+- [Themes and Customization](https://github.com/openpotato/playground.css/wiki/Themes-and-Customization): Automatic and explicit color schemes, theme switch, scoped customization and complete design-token reference.
+- [Accessibility](https://github.com/openpotato/playground.css/wiki/Accessibility): Semantic landmarks, skip navigation, keyboard focus, accessible forms, native overlays, contrast and motion preferences.
+- [Browser Compatibility](https://github.com/openpotato/playground.css/wiki/Browser-Compatibility): Modern CSS requirements, progressive enhancements, native fallbacks and manual compatibility testing.
+- [Practical Examples](https://github.com/openpotato/playground.css/wiki/Practical-Examples): Complete standalone HTML documents, including a working JSON formatter, native dialog and troubleshooting.
+
+## Showcase
+
+- [Interactive showcase](https://openpotato.github.io/playground.css/): Live HTML and CSS examples organized by the four cascade layers.
+- [Foundation](https://openpotato.github.io/playground.css/#foundation): Design tokens, themes, typography, semantic element defaults and keyboard focus.
+- [Components](https://openpotato.github.io/playground.css/#components): Surfaces, native controls, buttons, tables, tabs, disclosures, dialogs and popovers.
+- [Layout](https://openpotato.github.io/playground.css/#layout): Containers, stack, inline, grid, split, toolbar, form fields and scroll regions.
+- [Utilities](https://openpotato.github.io/playground.css/#utilities): Flexbox, grid columns, alignment, sizing, container queries, typography, surfaces, spacing and visibility.
+
+## Source and distribution
+
+- [Readable stylesheet](https://openpotato.github.io/playground.css/playground.css): Authoritative CSS source with comments, public selectors, custom properties and feature queries.
+- [GitHub repository](https://github.com/openpotato/playground.css): Project source, showcase HTML and development workflow.
+- [GitHub releases](https://github.com/openpotato/playground.css/releases): Versioned downloadable stylesheets and release information.
+- [README](https://openpotato.github.io/playground.css/README.md): Project overview, installation and development instructions.
+- [License](https://openpotato.github.io/playground.css/LICENSE): MIT license.
+
+## Optional
+
+- [Minified stylesheet](https://openpotato.github.io/playground.css/playground.min.css): Equivalent compact CSS distribution.
+- [Issue tracker](https://github.com/openpotato/playground.css/issues): Bug reports, feature requests and questions.

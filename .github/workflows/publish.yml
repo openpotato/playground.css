@@ -1,0 +1,194 @@
+name: Build and publish
+
+on:
+  push:
+    branches:
+      - 'main'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playground-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Minify stylesheet
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Check version metadata
+        id: version
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          lock_version="$(node -p "require('./package-lock.json').version")"
+
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Version must be a stable MAJOR.MINOR.PATCH version."
+            exit 1
+          fi
+
+          if [[ "$version" != "$lock_version" ]]; then
+            echo "::error::Package and lockfile versions differ."
+            exit 1
+          fi
+
+          if ! grep -Fxq " * Playground.css v${version}" playground.css; then
+            echo "::error::Update the version in the stylesheet license header."
+            exit 1
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install development dependencies
+        run: npm ci
+
+      - name: Generate minified stylesheet
+        run: npm run build
+
+      - name: Assemble static distribution
+        shell: bash
+        run: |
+          test -s playground.css
+          test -s playground.min.css
+          grep -Fq 'SPDX-License-Identifier: MIT' playground.min.css
+          mkdir -p "$RUNNER_TEMP/playground"
+          cp index.html playground.css playground.min.css README.md LICENSE "$RUNNER_TEMP/playground/"
+
+      - name: Upload distribution
+        uses: actions/upload-artifact@v7
+        with:
+          name: playground
+          path: ${{ runner.temp }}/playground/
+          if-no-files-found: error
+          overwrite: true
+
+  pages:
+    name: Publish showcase to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Download distribution
+        uses: actions/download-artifact@v7
+        with:
+          name: playground
+          path: _site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  release:
+    name: Publish version for jsDelivr
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+
+    steps:
+      - name: Check out the exact built revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Download distribution
+        uses: actions/download-artifact@v7
+        with:
+          name: playground
+          path: ${{ runner.temp }}/playground-release
+
+      - name: Publish an immutable version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          release_dir="$RUNNER_TEMP/playground-release"
+          cdn="https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@$tag"
+
+          # Never move an existing tag. A versioned CDN URL must remain immutable.
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "Version $tag already exists; skipping release."
+            echo "Existing version: $cdn/playground.min.css" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          else
+            status=$?
+            if [[ "$status" -ne 2 ]]; then
+              echo "::error::Could not check the remote release tag."
+              exit "$status"
+            fi
+          fi
+
+          # Check that the artifact belongs to this source revision.
+          for file in playground.css index.html README.md LICENSE; do
+            cmp "$file" "$release_dir/$file"
+          done
+          test -s "$release_dir/playground.min.css"
+
+          # jsDelivr serves files from the Git tree, not GitHub Release attachments.
+          # If needed, create a detached distribution commit containing the build.
+          # The default branch remains untouched.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$release_dir/playground.min.css" playground.min.css
+          git add -- playground.min.css
+          if ! git diff --cached --quiet; then
+            git commit -m "Build Playground.css $VERSION"
+          fi
+
+          git tag -a "$tag" -m "Playground.css $VERSION"
+          git push origin "refs/tags/$tag"
+
+          gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "Playground.css $VERSION" \
+            --generate-notes \
+            "$release_dir/playground.css" \
+            "$release_dir/playground.min.css" \
+            "$release_dir/LICENSE"
+
+          {
+            echo "### Playground.css $tag"
+            echo
+            echo "- Original: $cdn/playground.css"
+            echo "- Minified: $cdn/playground.min.css"
+          } >> "$GITHUB_STEP_SUMMARY"

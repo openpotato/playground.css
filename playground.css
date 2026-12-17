@@ -1,0 +1,2096 @@
+/*!
+ * Playground.css v0.0.1
+ * SPDX-License-Identifier: MIT
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 STÜBER SYSTEMS GmbH
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+/*
+ * Architecture
+ *
+ * foundation  - shared design tokens, theme selection and native element defaults.
+ * components  - styled controls and reusable playground components.
+ * layout      - page shell and composable layout primitives.
+ * utilities   - opt-in, single-purpose overrides.
+ *
+ * The declared layer order is part of the cascade contract. For normal declarations,
+ * later layers take precedence over earlier ones; unlayered consumer styles take
+ * precedence over all four. Important declarations reverse layer precedence, which
+ * protects native hidden states and inactive tab panels from normal layout utilities.
+ *
+ * All public classes and custom properties use the pg- prefix. Prefer overriding
+ * custom properties to replacing component declarations.
+ */
+@layer playground.foundation, playground.components, playground.layout, playground.utilities;
+
+@layer playground.foundation {
+
+  /* ----------------------------------------------------------------------------------------------
+   * Design tokens
+   *
+   * Defaults are declared at the root and inherited throughout the document.
+   * Override individual tokens in unlayered consumer CSS, globally or on a subtree.
+   * Color tokens use light-dark() so they follow the element's effective color scheme.
+   * ---------------------------------------------------------------------------------------------- */
+  :where(:root) {
+    color-scheme: light dark;
+
+    /* Typography: system fonts avoid external font requests. */
+    --pg-font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --pg-font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+    --pg-font-size: 1rem;
+    --pg-line-height: 1.55;
+
+    /* Surfaces, text, outlines and interactive states. */
+    --pg-bg: light-dark(#f5f5f5, #101010);
+    --pg-surface: light-dark(#fff, #191919);
+    --pg-surface-muted: light-dark(#f0f0f0, #242424);
+    --pg-text: light-dark(#171717, #f5f5f5);
+    --pg-muted: light-dark(#595959, #b0b0b0);
+    --pg-border: light-dark(#dedede, #373737);
+    --pg-control-border: light-dark(#858585, #737373);
+    --pg-accent: light-dark(#222, #eee);
+    --pg-on-accent: light-dark(#fff, #141414);
+    --pg-link: var(--pg-text);
+    --pg-focus: light-dark(#555, #ddd);
+    --pg-invalid: var(--pg-accent);
+
+    /* Spacing scale and common spacing aliases. */
+    --pg-space-0: 0;
+    --pg-space-1: 0.25rem;
+    --pg-space-2: 0.5rem;
+    --pg-space-3: 0.75rem;
+    --pg-space-4: 1rem;
+    --pg-space-5: 1.5rem;
+    --pg-space-6: 2rem;
+    --pg-space: var(--pg-space-4);
+    --pg-gap: 1.25rem;
+
+    /* Page constraints and intrinsic grid column sizes. */
+    --pg-page-width: 76rem;
+    --pg-page-gutter: clamp(1rem, 3vw, 2rem);
+    --pg-grid-min: 19rem;
+    --pg-split-min: 22rem;
+    --pg-form-grid-min: 12rem;
+
+    /* Component geometry and elevation. */
+    --pg-panel-padding: clamp(1rem, 2.5vw, 1.5rem);
+    --pg-radius: 0.65rem;
+    --pg-control-radius: 0.4rem;
+    --pg-control-height: 2.5rem;
+    --pg-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.25));
+
+    /* Motion durations and easing. Applied only when reduced motion is not requested. */
+    --pg-duration-fast: 120ms;
+    --pg-duration-normal: 200ms;
+    --pg-duration-slow: 300ms;
+    --pg-easing: ease-out;
+
+    /* Embedded chevron for single-select controls; no external image is required. */
+    --pg-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23777777' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Theme selection and contrast
+   *
+   * The default color scheme follows the system preference. Set data-theme to light, dark or auto 
+   * on the root or a nested preview to override or restore that preference.
+   * ---------------------------------------------------------------------------------------------- */
+  :where([data-theme="light"]) {
+    color-scheme: light;
+  }
+
+  :where([data-theme="dark"]) {
+    color-scheme: dark;
+  }
+
+  :where([data-theme="auto"]) {
+    color-scheme: light dark;
+  }
+
+  /* The optional theme switch changes the root scheme through native radio state.
+   * An explicit data-theme on the root takes precedence over this mechanism.
+   */
+  :root:not([data-theme]):has(.pg-theme-switch input[value="light"]:checked) {
+    color-scheme: light;
+  }
+
+  :root:not([data-theme]):has(.pg-theme-switch input[value="dark"]:checked) {
+    color-scheme: dark;
+  }
+
+  /* Strengthen muted text and decorative borders when increased contrast is requested.
+   * Forced-colors mode is handled separately where platform colors are needed.
+   */
+  @media (prefers-contrast: more) {
+    :where(:root) {
+      --pg-muted: var(--pg-text);
+      --pg-border: var(--pg-control-border);
+    }
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Document defaults and visibility
+   *
+   * Use border-box dimensions consistently and allow native hidden states to win over component 
+   * and utility display declarations.
+   * ---------------------------------------------------------------------------------------------- */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-block-size: 100%;
+  }
+
+  /* Preserve hidden="until-found" for the browser's find-in-page behavior.
+   * Closed dialogs, hidden inputs and ordinarily hidden elements occupy no layout space.
+   */
+  :where([hidden]:not([hidden="until-found"]), dialog:not([open]), input[type="hidden"]) {
+    display: none !important;
+  }
+
+  /* Closed native popovers must also remain hidden when given layout classes. */
+  :where([popover]:not(:popover-open)) {
+    display: none !important;
+  }
+
+  /* A column shell lets the main landmark grow to fill the viewport.
+   * The dynamic viewport unit accounts for changing mobile browser chrome; vh is the fallback.
+   */
+  body {
+    margin: 0;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font: normal var(--pg-font-size)/var(--pg-line-height) var(--pg-font);
+    color: var(--pg-text);
+    background: var(--pg-bg);
+    accent-color: var(--pg-accent);
+  }
+
+  /* Resolve inherited foreground and accent colors again at nested theme boundaries. */
+  :where([data-theme]) {
+    color: var(--pg-text);
+    accent-color: var(--pg-accent);
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Typography and rich content
+   *
+   * Normalize block spacing and provide readable defaults for ordinary HTML content.
+   * Low-specificity selectors keep most native element defaults easy to override.
+   * ---------------------------------------------------------------------------------------------- */
+  ::selection {
+    color: var(--pg-on-accent);
+    background: var(--pg-accent);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, figure, pre) {
+    margin-block: 0 0.8em;
+  }
+
+  /* Keep heading hierarchy responsive and allow long words to wrap. */
+  :where(h1, h2, h3, h4, h5, h6) {
+    line-height: 1.2;
+    font-weight: 650;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 3.125rem);
+    letter-spacing: -0.045em;
+  }
+
+  h2 {
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    letter-spacing: -0.025em;
+  }
+
+  h3 {
+    font-size: 1.08rem;
+    letter-spacing: -0.01em;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: 1rem;
+  }
+
+  :where(p, li, dd, figcaption, caption) {
+    overflow-wrap: anywhere;
+  }
+
+  /* Lists use logical indentation so markers follow the writing direction. */
+  :where(ul, ol) {
+    padding-inline-start: 1.5em;
+  }
+
+  :where(li + li) {
+    margin-block-start: 0.2em;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin-inline-start: 0;
+    margin-block-end: 0.6em;
+  }
+
+  /* Preserve the native link affordance; hover strengthens the underline. */
+  :where(a) {
+    color: var(--pg-link);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    overflow-wrap: anywhere;
+  }
+
+  :where(a:hover) {
+    text-decoration-thickness: 2px;
+  }
+
+  :where(small, figcaption, caption) {
+    color: var(--pg-muted);
+    font-size: 0.875rem;
+  }
+
+  :where(strong, b) {
+    font-weight: 650;
+  }
+
+  :where(hr) {
+    border: 0;
+    border-block-start: 1px solid var(--pg-border);
+    margin-block: var(--pg-gap);
+  }
+
+  :where(blockquote) {
+    border-inline-start: 3px solid var(--pg-control-border);
+    padding-inline-start: var(--pg-space);
+    color: var(--pg-muted);
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Code and keyboard references
+   *
+   * Inline code uses a muted background; preformatted examples scroll horizontally when necessary 
+   * rather than widening the surrounding page.
+   * ---------------------------------------------------------------------------------------------- */
+  :where(code, kbd, samp, pre) {
+    font-family: var(--pg-font-mono);
+    font-size: 0.875em;
+  }
+
+  /* Do not repeat inline code decoration inside an existing preformatted block. */
+  :where(code, kbd, samp):not(pre *) {
+    padding: 0.12em 0.35em;
+    border-radius: 0.25rem;
+    background: var(--pg-surface-muted);
+    overflow-wrap: anywhere;
+  }
+
+  kbd {
+    border: 1px solid var(--pg-border);
+  }
+
+  pre {
+    max-inline-size: 100%;
+    overflow: auto;
+    padding: var(--pg-space);
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-radius);
+    background: var(--pg-surface-muted);
+    line-height: 1.6;
+    tab-size: 2;
+  }
+
+  pre :where(code, samp) {
+    font-size: inherit;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Media
+   *
+   * Constrain media to its container; images and videos retain their intrinsic ratio.
+   * ---------------------------------------------------------------------------------------------- */
+  :where(img, video, canvas, svg, iframe) {
+    max-inline-size: 100%;
+  }
+
+  :where(img, video) {
+    block-size: auto;
+  }
+
+  :where(figure) {
+    min-inline-size: 0;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Keyboard focus
+   *
+   * Use the browser's :focus-visible heuristic rather than removing native focus.
+   * Forced-colors mode uses the platform's Highlight color for the outline.
+   * ---------------------------------------------------------------------------------------------- */
+  :where(:focus-visible) {
+    outline: 2px solid var(--pg-focus);
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    :where(:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+}
+
+@layer playground.components {
+
+  /* ----------------------------------------------------------------------------------------------
+   * Surfaces and playground content
+   *
+   * Panels establish a bordered surface, notes highlight supporting information, and previews 
+   * center example content while containing overflow.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-panel {
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-radius);
+    padding: var(--pg-panel-padding);
+    box-shadow: var(--pg-shadow);
+    min-inline-size: 0;
+  }
+
+  /* Separate the panel header from its content without adding a trailing heading margin. */
+  :where(.pg-panel > header) {
+    margin-block-end: var(--pg-space);
+  }
+
+  :where(.pg-panel > header > :last-child) {
+    margin-block-end: 0;
+  }
+
+  .pg-note {
+    padding: 0.75rem 1rem;
+    background: var(--pg-surface-muted);
+    border-inline-start: 6px solid var(--pg-accent);
+    border-radius: var(--pg-control-radius);
+    overflow-wrap: anywhere;
+  }
+
+  .pg-preview {
+    display: grid;
+    place-items: center;
+    min-block-size: 10rem;
+    min-inline-size: 0;
+    padding: var(--pg-space);
+    background: var(--pg-surface-muted);
+    border: 1px dashed var(--pg-control-border);
+    border-radius: var(--pg-radius);
+    overflow: auto;
+    text-align: center;
+  }
+
+  .pg-preview>* {
+    max-inline-size: 100%;
+    margin-block: 0;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Labels and branding
+   *
+   * Use a badge for compact supplementary information and pg-brand for a site identity.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-badge {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    padding: 0.2rem 0.55rem;
+    color: var(--pg-muted);
+    background: var(--pg-surface-muted);
+    border: 1px solid var(--pg-border);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+  }
+
+  .pg-brand {
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: -0.025em;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Native form controls
+   *
+   * Native controls retain their semantics, form behavior and built-in interactions.
+   * Shared dimensions and theme tokens provide a consistent appearance.
+   * ---------------------------------------------------------------------------------------------- */
+  :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  :where(label, legend) {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0.9rem;
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-radius);
+  }
+
+  legend {
+    padding-inline: 0.35rem;
+  }
+
+  /* Text-like controls share full width and a minimum height. Buttons and choice controls
+   * use their own sizing rules rather than stretching to fill the field.
+   */
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"],
+      [type="submit"], [type="reset"], [type="image"], [type="hidden"]),
+    select, textarea) {
+    inline-size: 100%;
+    min-block-size: var(--pg-control-height);
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--pg-control-border);
+    border-radius: var(--pg-control-radius);
+    background: var(--pg-surface);
+    color: var(--pg-text);
+  }
+
+  :where(input, textarea)::placeholder {
+    color: var(--pg-muted);
+    opacity: 1;
+  }
+
+  textarea {
+    min-block-size: 7rem;
+    resize: vertical;
+  }
+
+  /* An opt-in textarea grows vertically with its contents up to a readable limit.
+   * Without field-sizing support, the usual rows attribute and resize handle remain available.
+   */
+  @supports (field-sizing: content) {
+    textarea.pg-autosize {
+      field-sizing: content;
+      min-block-size: 4rem;
+      max-block-size: 24rem;
+      overflow: auto;
+    }
+  }
+
+  /* Only dropdown-style selects receive the custom chevron. Multiple and listbox-style
+   * selects retain native appearance, and the chevron follows the direction of the text.
+   */
+  select:not([multiple]):not([size]:not([size="1"]):not([size="0"])) {
+    appearance: none;
+    padding-inline-end: 2.3rem;
+    background-image: var(--pg-select-chevron);
+    background-size: 1rem;
+    background-repeat: no-repeat;
+    background-position: right 0.65rem center;
+  }
+
+  select:not([multiple]):not([size]:not([size="1"]):not([size="0"])):dir(rtl) {
+    background-position: left 0.65rem center;
+  }
+
+  select[multiple],
+  select[size]:not([size="1"]):not([size="0"]) {
+    min-block-size: 5rem;
+  }
+
+  /* Customizable dropdowns are an opt-in enhancement of the same semantic select.
+   * Both the control and its picker must opt in. Traditional and forced-colors selects
+   * keep their existing appearance; listboxes and multiple selections are excluded.
+   */
+  @supports (appearance: base-select) and selector(select::picker(select)) and
+    selector(select::picker-icon) {
+    @media (forced-colors: none) {
+      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"])) {
+        appearance: base-select;
+        background-image: none;
+        padding-inline-end: 0.7rem;
+        gap: 0.5rem;
+      }
+
+      /* base-select supplies its own picker icon; replace it with our existing SVG
+       * so enhanced and traditional dropdowns use the same chevron. Logical margin
+       * placement keeps the icon at the inline end in both LTR and RTL.
+       */
+      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))::picker-icon {
+        content: "";
+        display: block;
+        flex: 0 0 1rem;
+        inline-size: 1rem;
+        block-size: 1rem;
+        align-self: center;
+        margin-inline-start: auto;
+        background: var(--pg-select-chevron) center / contain no-repeat;
+      }
+
+      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))::picker(select) {
+        appearance: base-select;
+        box-sizing: border-box;
+        max-block-size: min(18rem, 50dvb);
+        overflow: auto;
+        padding: 0.25rem;
+        border: 1px solid var(--pg-control-border);
+        border-radius: var(--pg-control-radius);
+        background: var(--pg-surface);
+        color: var(--pg-text);
+        font: inherit;
+        box-shadow: var(--pg-shadow);
+      }
+
+      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))
+      option {
+        min-block-size: var(--pg-control-height);
+        padding: 0.5rem 0.7rem;
+        border-radius: var(--pg-control-radius);
+      }
+
+      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))
+      option:checked {
+        font-weight: 600;
+      }
+
+      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))
+      option:focus {
+        background: var(--pg-surface-muted);
+      }
+
+      @media (hover: hover) {
+        select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))
+        option:hover {
+          background: var(--pg-surface-muted);
+        }
+      }
+    }
+  }
+
+  /* Native checkboxes, radios and range controls use the inherited accent color. */
+  :where(input[type="checkbox"], input[type="radio"]) {
+    flex: none;
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
+    margin: 0;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+
+  :where(input[type="range"]) {
+    inline-size: 100%;
+    block-size: 1.75rem;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  /* Color and file inputs use specialized dimensions without replacing their native UI. */
+  :where(input[type="color"]) {
+    inline-size: min(100%, 5rem);
+    padding: 0.25rem;
+    cursor: pointer;
+  }
+
+  :where(input[type="file"]) {
+    padding: 0.35rem;
+    font-size: 0.875rem;
+  }
+
+  /* Read-only and invalid are distinct states; neither makes a control disabled. */
+  :where(input[readonly], textarea[readonly]) {
+    background: var(--pg-surface-muted);
+  }
+
+  /* Native user-invalid avoids marking pristine controls too early.
+   * aria-invalid supports validation managed by the application.
+   */
+  :where(input, select, textarea):user-invalid,
+  :where(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--pg-invalid);
+    border-style: dashed;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Choice labels
+   *
+   * Pair a native checkbox or radio with a wrapping label. The input does not shrink and remains 
+   * aligned with the first line of longer label text.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-block-size: 1.5rem;
+    min-inline-size: 1.5rem;
+    font-weight: 450;
+    cursor: pointer;
+  }
+
+  .pg-choice> :where(input[type="checkbox"], input[type="radio"]) {
+    margin-block-start: 0.2rem;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Theme switch
+   *
+   * Style a radio group as a segmented control. Native radios are visually hidden, not removed 
+   * from keyboard navigation, and their focus is drawn on the labels.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-theme-switch {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    border: 1px solid var(--pg-border);
+    background: var(--pg-surface);
+    border-radius: var(--pg-control-radius);
+    padding: 0.2rem;
+  }
+
+  .pg-theme-switch label {
+    position: relative;
+    min-block-size: 1.5rem;
+    padding: 0.3rem 0.65rem;
+    cursor: pointer;
+    border-radius: calc(var(--pg-control-radius) - 0.15rem);
+    color: var(--pg-muted);
+    font-size: 0.8125rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pg-theme-switch label {
+      transition:
+        background-color var(--pg-duration-fast) var(--pg-easing),
+        color var(--pg-duration-fast) var(--pg-easing);
+    }
+  }
+
+  .pg-theme-switch label:has(input:checked) {
+    background: var(--pg-accent);
+    color: var(--pg-on-accent);
+  }
+
+  .pg-theme-switch input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pg-theme-switch label:has(input:focus-visible) {
+    outline: 2px solid var(--pg-focus);
+    outline-offset: 2px;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Buttons and action links
+   *
+   * Share a visual treatment between native buttons, the file selector button and pg-button links. 
+   * Links still navigate; native buttons still perform actions.
+   * ---------------------------------------------------------------------------------------------- */
+  :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button),
+  input::file-selector-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem;
+    min-block-size: var(--pg-control-height);
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--pg-accent);
+    border-radius: var(--pg-control-radius);
+    background: var(--pg-accent);
+    color: var(--pg-on-accent);
+    font: 600 0.875rem/1.3 var(--pg-font);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep the file picker button compact within the native file input. */
+  input::file-selector-button {
+    min-block-size: 1.9rem;
+    padding: 0.3rem 0.6rem;
+    margin-inline-end: 0.6rem;
+    background: var(--pg-surface-muted);
+    border-color: var(--pg-control-border);
+    color: var(--pg-text);
+  }
+
+  /* Secondary and quiet variants override the filled default; reset is secondary. */
+  :where(.pg-secondary, input[type="reset"]) {
+    background: var(--pg-surface);
+    color: var(--pg-text);
+    border-color: var(--pg-control-border);
+  }
+
+  .pg-quiet {
+    background: transparent;
+    color: var(--pg-text);
+    border-color: transparent;
+  }
+
+  /* Animate visual feedback only, not dimensions or focus outlines. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button),
+    input::file-selector-button {
+      transition:
+        background-color var(--pg-duration-fast) var(--pg-easing),
+        border-color var(--pg-duration-fast) var(--pg-easing),
+        color var(--pg-duration-fast) var(--pg-easing);
+    }
+  }
+
+  /* Apply hover feedback only where the primary pointer can conveniently hover. */
+  @media (hover: hover) {
+    :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button):hover {
+      background: color-mix(in srgb, var(--pg-accent) 87%, var(--pg-on-accent));
+    }
+
+    :where(.pg-secondary, .pg-quiet, input[type="reset"]):hover,
+    input:hover::file-selector-button {
+      background: var(--pg-surface-muted);
+    }
+
+    :where(a.pg-button):hover {
+      text-decoration: none;
+    }
+  }
+
+  :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button):active {
+    border-color: var(--pg-focus);
+  }
+
+  /* Disabled native controls retain browser behavior and receive a subdued appearance. */
+  :where(button, input, select, textarea):disabled,
+  fieldset:disabled :where(button, input, select, textarea) {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Native disclosure
+   *
+   * Style details and summary without implementing a separate disclosure state machine.
+   * ---------------------------------------------------------------------------------------------- */
+  :where(details) {
+    background: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-radius);
+    padding: 0.75rem 1rem;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    min-block-size: 1.5rem;
+  }
+
+  details[open]>summary {
+    margin-block-end: 0.75rem;
+  }
+
+  details> :last-child {
+    margin-block-end: 0;
+  }
+
+  /* Animate the native disclosure's content wrapper only when the browser can interpolate 
+   * intrinsic sizes and defer its content-visibility change.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(details::details-content) and (interpolate-size: allow-keywords) and
+      (transition-behavior: allow-discrete) {
+      details > summary {
+        margin-block-end: 0;
+        transition: margin-block-end var(--pg-duration-slow) var(--pg-easing);
+      }
+
+      details::details-content {
+        interpolate-size: allow-keywords;
+        block-size: 0;
+        overflow: clip;
+        overflow-clip-margin: 5px;
+        transition:
+          block-size var(--pg-duration-slow) var(--pg-easing),
+          content-visibility var(--pg-duration-slow) allow-discrete;
+      }
+
+      details[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Tables and data displays
+   *
+   * Style semantic tables, with optional striped, bordered and compact variants.
+   * Wrap wide tables in pg-scroll to keep their entire content reachable.
+   * ---------------------------------------------------------------------------------------------- */
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  caption {
+    text-align: start;
+    padding-block: 0.5rem;
+  }
+
+  :where(th, td) {
+    padding: 0.65rem 0.75rem;
+    border-block-end: 1px solid var(--pg-border);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: var(--pg-surface-muted);
+    font-weight: 650;
+  }
+
+  tbody tr:last-child>* {
+    border-block-end: 0;
+  }
+
+  /* Wrap wide tables in .pg-scroll rather than clipping their content. */
+  .pg-scroll>table {
+    min-inline-size: max-content;
+  }
+
+  .pg-table-striped tbody tr:nth-child(even) {
+    background: var(--pg-surface-muted);
+  }
+
+  /* Restore the final row border explicitly for the fully bordered variant. */
+  .pg-table-bordered :where(th, td),
+  .pg-table-bordered tbody tr:last-child>* {
+    border: 1px solid var(--pg-border);
+  }
+
+  .pg-table-compact :where(th, td) {
+    padding: 0.35rem 0.5rem;
+  }
+
+  /* Align numeric values consistently using tabular figures and logical end alignment. */
+  .pg-numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Preserve native progress and meter rendering with a common track size. */
+  :where(progress, meter) {
+    inline-size: 100%;
+    block-size: 0.85rem;
+    vertical-align: middle;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Radio-based tabs
+   *
+   * Repeat radio input, label and panel as adjacent siblings with a shared radio name.
+   * Use matching input IDs and label for attributes. Radio state controls visibility without 
+   * scripting; flex ordering places the labels before the active panel.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    min-inline-size: 0;
+  }
+
+  /* Visually hide the radios while keeping their native focus and keyboard interaction. */
+  .pg-tabs>input[type="radio"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pg-tabs>label {
+    order: 0;
+    position: relative;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding: 0.65rem 0.9rem;
+    margin-block-end: -1px;
+    border-block-end: 2px solid transparent;
+    color: var(--pg-muted);
+    cursor: pointer;
+    min-block-size: var(--pg-control-height);
+    overflow-wrap: anywhere;
+  }
+
+  .pg-tabs>input:checked+label {
+    color: var(--pg-text);
+    border-block-end-color: var(--pg-accent);
+  }
+
+  /* Reflect the radio's focus on the visible label. */
+  .pg-tabs>input:focus-visible+label {
+    z-index: 1;
+    outline: 2px solid var(--pg-focus);
+    outline-offset: -2px;
+    border-radius: var(--pg-control-radius);
+  }
+
+  /* Panels occupy a full row; only the panel following a checked radio is displayed. */
+  :where(.pg-tabs > .pg-tab-panel) {
+    display: none;
+    order: 1;
+    flex: 0 0 100%;
+    min-inline-size: 0;
+    padding-block-start: var(--pg-space);
+    border-block-start: 1px solid var(--pg-border);
+  }
+
+  .pg-tabs>input:checked+label+.pg-tab-panel {
+    display: block;
+  }
+
+  /* Layout utilities on a panel must not expose it while its radio is unchecked. */
+  :where(.pg-tabs > input:not(:checked) + label + .pg-tab-panel) {
+    display: none !important;
+  }
+
+  .pg-tab-panel> :last-child {
+    margin-block-end: 0;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Native dialogs and popovers
+   *
+   * Provide a centered, scrollable surface for native top-layer elements. CSS does not open a 
+   * dialog; use the browser APIs or declarative popover controls as appropriate.
+   * ---------------------------------------------------------------------------------------------- */
+  :where(dialog, [popover]) {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    inline-size: min(28rem, calc(100% - 2rem));
+    max-block-size: calc(100% - 2rem);
+    overflow: auto;
+    padding: var(--pg-panel-padding);
+    border: 1px solid var(--pg-control-border);
+    border-radius: var(--pg-radius);
+    background: var(--pg-surface);
+    color: var(--pg-text);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.2);
+  }
+
+  :where(dialog)::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  /* Anchor a native popover to its declarative invoker when requested.
+   * Use logical placement and try the other side on either axis if space is limited.
+   * A centered fallback is retained for browsers without anchor positioning.
+   */
+  @supports (position-area: block-end span-inline-end) and
+    (position-try-fallbacks: flip-block) and (position-anchor: auto) {
+    [popover].pg-popover-anchor {
+      position-anchor: auto;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline,
+        block-end span-all, block-start span-all, --pg-popover-center;
+      inset: auto;
+      margin: var(--pg-space-2);
+      inline-size: max-content;
+      max-inline-size: min(24rem, calc(100dvi - 2rem));
+      max-block-size: calc(100dvb - 2rem);
+    }
+
+    /* If none of the anchored positions fits, fall back to a centered surface. */
+    @position-try --pg-popover-center {
+      position-area: none;
+      inset: 0;
+      margin: auto;
+      inline-size: min(28rem, calc(100dvi - 2rem));
+    }
+  }
+
+  /* Animate native top-layer transitions without changing their open state.
+   * The discrete display and overlay transitions retain the closing surface only
+   * for the fade; explicit hidden states and reduced-motion mode stay immediate.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (transition-behavior: allow-discrete) and (overlay: auto) {
+      :where(dialog, [popover]):where(:not([hidden], .pg-hidden)) {
+        opacity: 0;
+        transition:
+          opacity var(--pg-duration-normal) var(--pg-easing),
+          display var(--pg-duration-normal) allow-discrete,
+          overlay var(--pg-duration-normal) allow-discrete;
+      }
+
+      :where(dialog[open], [popover]:popover-open):where(:not([hidden], .pg-hidden)) {
+        opacity: 1;
+      }
+
+      @starting-style {
+        :where(dialog[open], [popover]:popover-open):where(:not([hidden], .pg-hidden)) {
+          opacity: 0;
+        }
+      }
+
+      dialog:not([hidden], .pg-hidden)::backdrop {
+        background-color: transparent;
+        transition:
+          background-color var(--pg-duration-normal) var(--pg-easing),
+          display var(--pg-duration-normal) allow-discrete,
+          overlay var(--pg-duration-normal) allow-discrete;
+      }
+
+      dialog[open]:not([hidden], .pg-hidden)::backdrop {
+        background-color: rgb(0 0 0 / 0.5);
+      }
+
+      @starting-style {
+        dialog[open]:not([hidden], .pg-hidden)::backdrop {
+          background-color: transparent;
+        }
+      }
+    }
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Forced-colors adaptations
+   *
+   * Restore the native select arrow and explicit platform-colored borders or outlines where 
+   * background colors and shadows may be suppressed by the browser.
+   * ---------------------------------------------------------------------------------------------- */
+  @media (forced-colors: active) {
+    select:not([multiple]):not([size]:not([size="1"]):not([size="0"])) {
+      appearance: auto;
+      background-image: none;
+      padding-inline-end: 0.7rem;
+    }
+
+    .pg-theme-switch label:has(input:focus-visible) {
+      outline-color: Highlight;
+    }
+
+    .pg-theme-switch label:has(input:checked) {
+      outline: 2px solid Highlight;
+    }
+
+    :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button) {
+      border-color: ButtonText;
+    }
+
+    .pg-tabs>input:checked+label {
+      border-block-end-color: Highlight;
+    }
+
+    .pg-tabs>input:focus-visible+label {
+      outline-color: Highlight;
+    }
+
+    .pg-panel {
+      box-shadow: none;
+    }
+
+    .pg-note {
+      border-inline-start-color: CanvasText;
+    }
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Field descriptions
+   *
+   * Help and error messages are visual styles only. Associate descriptive text with its control 
+   * using aria-describedby where appropriate.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-field-help {
+    color: var(--pg-muted);
+    font-size: 0.875rem;
+  }
+
+  .pg-field-error {
+    color: var(--pg-invalid);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Skip navigation
+   *
+   * The link remains available to keyboard and assistive-technology users and becomes visible when 
+   * focused. Its target should be the main content or another landmark.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: var(--pg-page-gutter);
+    z-index: 10;
+    max-inline-size: calc(100% - 2 * var(--pg-page-gutter));
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--pg-accent);
+    border-radius: var(--pg-control-radius);
+    background: var(--pg-accent);
+    color: var(--pg-on-accent);
+    font-weight: 600;
+  }
+
+  .pg-skip-link:not(:focus) {
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .pg-skip-link {
+      border-color: LinkText;
+    }
+  }
+}
+
+@layer playground.layout {
+
+  /* ----------------------------------------------------------------------------------------------
+   * Page shell
+   *
+   * Direct body landmarks and reusable pg-container elements share the same width constraint and 
+   * fluid horizontal gutters.
+   * ---------------------------------------------------------------------------------------------- */
+  :where(body > header, body > main, body > footer, .pg-container) {
+    inline-size: min(100%, var(--pg-page-width));
+    margin-inline: auto;
+    padding-inline: var(--pg-page-gutter);
+    min-inline-size: 0;
+  }
+
+  body>header {
+    padding-block: 1.25rem;
+  }
+
+  /* Grow the main landmark so the footer follows short content at the viewport bottom. */
+  body>main {
+    flex: 1;
+    padding-block: 1.5rem 2.5rem;
+  }
+
+  body>footer {
+    padding-block: 1.25rem;
+    color: var(--pg-muted);
+    font-size: 0.875rem;
+    border-block-start: 1px solid var(--pg-border);
+  }
+
+  /* Avoid an extra trailing content margin next to a container's own padding. */
+  :where(body > header, body > main, body > footer, .pg-panel, .pg-note, .pg-preview)> :last-child {
+    margin-block-end: 0;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Flex layouts
+   *
+   * Use stack for a vertical sequence, inline for wrapping horizontal content, toolbar for 
+   * distributed controls and actions for grouped, start-aligned actions.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-stack,
+  .pg-inline,
+  .pg-toolbar,
+  .pg-actions {
+    display: flex;
+    gap: var(--pg-gap);
+    min-inline-size: 0;
+  }
+
+  .pg-stack {
+    flex-direction: column;
+  }
+
+  .pg-inline,
+  .pg-toolbar,
+  .pg-actions {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .pg-toolbar,
+  .pg-actions {
+    gap: 0.6rem 0.75rem;
+  }
+
+  .pg-toolbar {
+    justify-content: space-between;
+  }
+
+  .pg-actions {
+    justify-content: flex-start;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Intrinsic grid layouts
+   *
+   * Columns are derived from the available container width rather than fixed viewport breakpoints. 
+   * min(100%, ...) prevents the minimum track size from causing overflow.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-grid,
+  .pg-split,
+  .pg-form-grid {
+    display: grid;
+    gap: var(--pg-gap);
+    align-items: start;
+    min-inline-size: 0;
+  }
+
+  .pg-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-grid-min)), 1fr));
+  }
+
+  /* Split uses a wider preferred minimum for two sections and stacks when necessary. */
+  .pg-split {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-split-min)), 1fr));
+  }
+
+  /* Form grids use a smaller preferred minimum for individual fields. */
+  .pg-form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-form-grid-min)), 1fr));
+  }
+
+  /* Center grid items on both axes. */
+  .pg-center {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+  }
+
+  /* Reset direct child block margins so the gap controls spacing between layout items. */
+  :where(.pg-stack, .pg-inline, .pg-grid, .pg-split, .pg-form-grid, .pg-center,
+    .pg-toolbar, .pg-actions)>* {
+    min-inline-size: 0;
+    margin-block: 0;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Form field layout
+   *
+   * Keep label, control and supporting text together as a compact vertical group.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-field {
+    display: grid;
+    gap: 0.35rem;
+    min-inline-size: 0;
+  }
+
+  .pg-field>* {
+    margin-block: 0;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Overflow container
+   *
+   * Contain wide or tall content in a scrollable region without enlarging its parent.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-scroll {
+    overflow: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
+@layer playground.utilities {
+
+  /* ----------------------------------------------------------------------------------------------
+   * Flex utilities
+   *
+   * Opt in to flex display and control direction, wrapping or individual item sizing.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-flex {
+    display: flex;
+  }
+
+  .pg-flex-row {
+    flex-direction: row;
+  }
+
+  .pg-flex-col {
+    flex-direction: column;
+  }
+
+  .pg-wrap {
+    flex-wrap: wrap;
+  }
+
+  .pg-nowrap {
+    flex-wrap: nowrap;
+  }
+
+  .pg-flex-1 {
+    flex: 1 1 0%;
+    min-inline-size: 0;
+  }
+
+  .pg-grow {
+    flex-grow: 1;
+  }
+
+  .pg-shrink-0 {
+    flex-shrink: 0;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Grid utilities
+   *
+   * Explicit column counts override intrinsic tracks. Span utilities position items within the 
+   * chosen grid; pg-col-span-full occupies all explicit columns.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .pg-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pg-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pg-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pg-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .pg-cols-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .pg-col-span-1 {
+    grid-column: span 1;
+  }
+
+  .pg-col-span-2 {
+    grid-column: span 2;
+  }
+
+  .pg-col-span-3 {
+    grid-column: span 3;
+  }
+
+  .pg-col-span-4 {
+    grid-column: span 4;
+  }
+
+  .pg-col-span-5 {
+    grid-column: span 5;
+  }
+
+  .pg-col-span-6 {
+    grid-column: span 6;
+  }
+
+  .pg-col-span-full {
+    grid-column: 1 / -1;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Alignment utilities
+   *
+   * Control item alignment and content distribution along the layout's corresponding axes.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-align-start {
+    align-items: flex-start;
+  }
+
+  .pg-align-center {
+    align-items: center;
+  }
+
+  .pg-align-end {
+    align-items: flex-end;
+  }
+
+  .pg-align-stretch {
+    align-items: stretch;
+  }
+
+  .pg-justify-start {
+    justify-content: flex-start;
+  }
+
+  .pg-justify-center {
+    justify-content: center;
+  }
+
+  .pg-justify-end {
+    justify-content: flex-end;
+  }
+
+  .pg-justify-between {
+    justify-content: space-between;
+  }
+
+  .pg-justify-around {
+    justify-content: space-around;
+  }
+
+  .pg-justify-evenly {
+    justify-content: space-evenly;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Sizing and overflow
+   *
+   * Use logical inline and block dimensions so sizing respects the writing mode.
+   * The zero minimum permits flex or grid items to shrink below their intrinsic size.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-w-full {
+    inline-size: 100%;
+  }
+
+  .pg-h-full {
+    block-size: 100%;
+  }
+
+  .pg-min-w-0 {
+    min-inline-size: 0;
+  }
+
+  .pg-overflow-auto {
+    overflow: auto;
+  }
+
+  .pg-overflow-hidden {
+    overflow: hidden;
+  }
+
+  /* Reserve gutter space for classic scrollbars in an existing scroll container.
+   * Overlay scrollbars remain unaffected, and the overflow mode is not changed.
+   */
+  .pg-scroll-stable {
+    scrollbar-gutter: stable;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Container query utilities
+   *
+   * Establish an opt-in query container with a width supplied by its parent layout.
+   * Descendants can use custom @container pg queries or the narrow stacking helper.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-query-container {
+    container: pg / inline-size;
+  }
+
+  /* A single responsive helper for toolbars, action rows or other flex layouts.
+   * Existing wrapping behavior remains the fallback when container queries are unavailable.
+   */
+  @container pg (inline-size < 24rem) {
+    .pg-stack-narrow {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Typography utilities
+   *
+   * Select alignment, wrapping, font size, weight, monospace typography or muted text.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-text-start {
+    text-align: start;
+  }
+
+  .pg-text-center {
+    text-align: center;
+  }
+
+  .pg-text-end {
+    text-align: end;
+  }
+
+  /* Opt into higher-quality wrapping for prose without affecting code or long lists. */
+  .pg-text-pretty {
+    text-wrap: pretty;
+  }
+
+  .pg-text-sm {
+    font-size: 0.875rem;
+  }
+
+  .pg-text-base {
+    font-size: 1rem;
+  }
+
+  .pg-text-lg {
+    font-size: 1.125rem;
+  }
+
+  .pg-bold {
+    font-weight: 650;
+  }
+
+  .pg-mono {
+    font-family: var(--pg-font-mono);
+    font-size: 0.875em;
+  }
+
+  .pg-muted {
+    color: var(--pg-muted);
+    font-size: 0.875rem;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Surface and border utilities
+   *
+   * Apply or reset borders and corner rounding, and select a themed surface color.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-border {
+    border: 1px solid var(--pg-border);
+  }
+
+  .pg-border-0 {
+    border: 0;
+  }
+
+  .pg-rounded {
+    border-radius: var(--pg-radius);
+  }
+
+  .pg-rounded-0 {
+    border-radius: 0;
+  }
+
+  .pg-surface {
+    background-color: var(--pg-surface);
+  }
+
+  .pg-surface-muted {
+    background-color: var(--pg-surface-muted);
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Visibility utilities
+   *
+   * pg-hidden removes content from layout and normally from the accessibility tree.
+   * pg-visually-hidden clips content visually while retaining it for assistive technology.
+   * Do not visually hide a focusable control without providing a visible focus indication.
+   * -------------------------------------------------------------------------- */
+  .pg-hidden {
+    display: none !important;
+  }
+
+  .pg-visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Spacing utilities
+   *
+   * Numeric utilities use the shared spacing scale (0 through 6). The x/y names map
+   * to inline/block axes; s/e and t/b map to logical start/end edges.
+   * Source order is intentional: within each numeric family, all-edge rules precede
+   * axis rules, which precede individual edge rules.
+   * -------------------------------------------------------------------------- */
+  /* Padding: all edges, axes, then individual edges. */
+  .pg-p-0 {
+    padding: var(--pg-space-0);
+  }
+
+  .pg-p-1 {
+    padding: var(--pg-space-1);
+  }
+
+  .pg-p-2 {
+    padding: var(--pg-space-2);
+  }
+
+  .pg-p-3 {
+    padding: var(--pg-space-3);
+  }
+
+  .pg-p-4 {
+    padding: var(--pg-space-4);
+  }
+
+  .pg-p-5 {
+    padding: var(--pg-space-5);
+  }
+
+  .pg-p-6 {
+    padding: var(--pg-space-6);
+  }
+
+  .pg-px-0 {
+    padding-inline: var(--pg-space-0);
+  }
+
+  .pg-px-1 {
+    padding-inline: var(--pg-space-1);
+  }
+
+  .pg-px-2 {
+    padding-inline: var(--pg-space-2);
+  }
+
+  .pg-px-3 {
+    padding-inline: var(--pg-space-3);
+  }
+
+  .pg-px-4 {
+    padding-inline: var(--pg-space-4);
+  }
+
+  .pg-px-5 {
+    padding-inline: var(--pg-space-5);
+  }
+
+  .pg-px-6 {
+    padding-inline: var(--pg-space-6);
+  }
+
+  .pg-py-0 {
+    padding-block: var(--pg-space-0);
+  }
+
+  .pg-py-1 {
+    padding-block: var(--pg-space-1);
+  }
+
+  .pg-py-2 {
+    padding-block: var(--pg-space-2);
+  }
+
+  .pg-py-3 {
+    padding-block: var(--pg-space-3);
+  }
+
+  .pg-py-4 {
+    padding-block: var(--pg-space-4);
+  }
+
+  .pg-py-5 {
+    padding-block: var(--pg-space-5);
+  }
+
+  .pg-py-6 {
+    padding-block: var(--pg-space-6);
+  }
+
+  .pg-ps-0 {
+    padding-inline-start: var(--pg-space-0);
+  }
+
+  .pg-ps-1 {
+    padding-inline-start: var(--pg-space-1);
+  }
+
+  .pg-ps-2 {
+    padding-inline-start: var(--pg-space-2);
+  }
+
+  .pg-ps-3 {
+    padding-inline-start: var(--pg-space-3);
+  }
+
+  .pg-ps-4 {
+    padding-inline-start: var(--pg-space-4);
+  }
+
+  .pg-ps-5 {
+    padding-inline-start: var(--pg-space-5);
+  }
+
+  .pg-ps-6 {
+    padding-inline-start: var(--pg-space-6);
+  }
+
+  .pg-pe-0 {
+    padding-inline-end: var(--pg-space-0);
+  }
+
+  .pg-pe-1 {
+    padding-inline-end: var(--pg-space-1);
+  }
+
+  .pg-pe-2 {
+    padding-inline-end: var(--pg-space-2);
+  }
+
+  .pg-pe-3 {
+    padding-inline-end: var(--pg-space-3);
+  }
+
+  .pg-pe-4 {
+    padding-inline-end: var(--pg-space-4);
+  }
+
+  .pg-pe-5 {
+    padding-inline-end: var(--pg-space-5);
+  }
+
+  .pg-pe-6 {
+    padding-inline-end: var(--pg-space-6);
+  }
+
+  .pg-pt-0 {
+    padding-block-start: var(--pg-space-0);
+  }
+
+  .pg-pt-1 {
+    padding-block-start: var(--pg-space-1);
+  }
+
+  .pg-pt-2 {
+    padding-block-start: var(--pg-space-2);
+  }
+
+  .pg-pt-3 {
+    padding-block-start: var(--pg-space-3);
+  }
+
+  .pg-pt-4 {
+    padding-block-start: var(--pg-space-4);
+  }
+
+  .pg-pt-5 {
+    padding-block-start: var(--pg-space-5);
+  }
+
+  .pg-pt-6 {
+    padding-block-start: var(--pg-space-6);
+  }
+
+  .pg-pb-0 {
+    padding-block-end: var(--pg-space-0);
+  }
+
+  .pg-pb-1 {
+    padding-block-end: var(--pg-space-1);
+  }
+
+  .pg-pb-2 {
+    padding-block-end: var(--pg-space-2);
+  }
+
+  .pg-pb-3 {
+    padding-block-end: var(--pg-space-3);
+  }
+
+  .pg-pb-4 {
+    padding-block-end: var(--pg-space-4);
+  }
+
+  .pg-pb-5 {
+    padding-block-end: var(--pg-space-5);
+  }
+
+  .pg-pb-6 {
+    padding-block-end: var(--pg-space-6);
+  }
+
+  /* Margin: all edges, axes, then individual edges. */
+  .pg-m-0 {
+    margin: var(--pg-space-0);
+  }
+
+  .pg-m-1 {
+    margin: var(--pg-space-1);
+  }
+
+  .pg-m-2 {
+    margin: var(--pg-space-2);
+  }
+
+  .pg-m-3 {
+    margin: var(--pg-space-3);
+  }
+
+  .pg-m-4 {
+    margin: var(--pg-space-4);
+  }
+
+  .pg-m-5 {
+    margin: var(--pg-space-5);
+  }
+
+  .pg-m-6 {
+    margin: var(--pg-space-6);
+  }
+
+  .pg-mx-0 {
+    margin-inline: var(--pg-space-0);
+  }
+
+  .pg-mx-1 {
+    margin-inline: var(--pg-space-1);
+  }
+
+  .pg-mx-2 {
+    margin-inline: var(--pg-space-2);
+  }
+
+  .pg-mx-3 {
+    margin-inline: var(--pg-space-3);
+  }
+
+  .pg-mx-4 {
+    margin-inline: var(--pg-space-4);
+  }
+
+  .pg-mx-5 {
+    margin-inline: var(--pg-space-5);
+  }
+
+  .pg-mx-6 {
+    margin-inline: var(--pg-space-6);
+  }
+
+  .pg-my-0 {
+    margin-block: var(--pg-space-0);
+  }
+
+  .pg-my-1 {
+    margin-block: var(--pg-space-1);
+  }
+
+  .pg-my-2 {
+    margin-block: var(--pg-space-2);
+  }
+
+  .pg-my-3 {
+    margin-block: var(--pg-space-3);
+  }
+
+  .pg-my-4 {
+    margin-block: var(--pg-space-4);
+  }
+
+  .pg-my-5 {
+    margin-block: var(--pg-space-5);
+  }
+
+  .pg-my-6 {
+    margin-block: var(--pg-space-6);
+  }
+
+  .pg-ms-0 {
+    margin-inline-start: var(--pg-space-0);
+  }
+
+  .pg-ms-1 {
+    margin-inline-start: var(--pg-space-1);
+  }
+
+  .pg-ms-2 {
+    margin-inline-start: var(--pg-space-2);
+  }
+
+  .pg-ms-3 {
+    margin-inline-start: var(--pg-space-3);
+  }
+
+  .pg-ms-4 {
+    margin-inline-start: var(--pg-space-4);
+  }
+
+  .pg-ms-5 {
+    margin-inline-start: var(--pg-space-5);
+  }
+
+  .pg-ms-6 {
+    margin-inline-start: var(--pg-space-6);
+  }
+
+  .pg-me-0 {
+    margin-inline-end: var(--pg-space-0);
+  }
+
+  .pg-me-1 {
+    margin-inline-end: var(--pg-space-1);
+  }
+
+  .pg-me-2 {
+    margin-inline-end: var(--pg-space-2);
+  }
+
+  .pg-me-3 {
+    margin-inline-end: var(--pg-space-3);
+  }
+
+  .pg-me-4 {
+    margin-inline-end: var(--pg-space-4);
+  }
+
+  .pg-me-5 {
+    margin-inline-end: var(--pg-space-5);
+  }
+
+  .pg-me-6 {
+    margin-inline-end: var(--pg-space-6);
+  }
+
+  .pg-mt-0 {
+    margin-block-start: var(--pg-space-0);
+  }
+
+  .pg-mt-1 {
+    margin-block-start: var(--pg-space-1);
+  }
+
+  .pg-mt-2 {
+    margin-block-start: var(--pg-space-2);
+  }
+
+  .pg-mt-3 {
+    margin-block-start: var(--pg-space-3);
+  }
+
+  .pg-mt-4 {
+    margin-block-start: var(--pg-space-4);
+  }
+
+  .pg-mt-5 {
+    margin-block-start: var(--pg-space-5);
+  }
+
+  .pg-mt-6 {
+    margin-block-start: var(--pg-space-6);
+  }
+
+  .pg-mb-0 {
+    margin-block-end: var(--pg-space-0);
+  }
+
+  .pg-mb-1 {
+    margin-block-end: var(--pg-space-1);
+  }
+
+  .pg-mb-2 {
+    margin-block-end: var(--pg-space-2);
+  }
+
+  .pg-mb-3 {
+    margin-block-end: var(--pg-space-3);
+  }
+
+  .pg-mb-4 {
+    margin-block-end: var(--pg-space-4);
+  }
+
+  .pg-mb-5 {
+    margin-block-end: var(--pg-space-5);
+  }
+
+  .pg-mb-6 {
+    margin-block-end: var(--pg-space-6);
+  }
+
+  /* Automatic margins follow numeric margins so they take precedence on shared edges.
+   * They are useful for centering or pushing flex items toward the opposite edge.
+   */
+  .pg-m-auto {
+    margin: auto;
+  }
+
+  .pg-mx-auto {
+    margin-inline: auto;
+  }
+
+  .pg-my-auto {
+    margin-block: auto;
+  }
+
+  .pg-ms-auto {
+    margin-inline-start: auto;
+  }
+
+  .pg-me-auto {
+    margin-inline-end: auto;
+  }
+
+  .pg-mt-auto {
+    margin-block-start: auto;
+  }
+
+  .pg-mb-auto {
+    margin-block-end: auto;
+  }
+
+  /* Gap controls spacing between flex and grid items without adding outer margins. */
+  .pg-gap-0 {
+    gap: var(--pg-space-0);
+  }
+
+  .pg-gap-1 {
+    gap: var(--pg-space-1);
+  }
+
+  .pg-gap-2 {
+    gap: var(--pg-space-2);
+  }
+
+  .pg-gap-3 {
+    gap: var(--pg-space-3);
+  }
+
+  .pg-gap-4 {
+    gap: var(--pg-space-4);
+  }
+
+  .pg-gap-5 {
+    gap: var(--pg-space-5);
+  }
+
+  .pg-gap-6 {
+    gap: var(--pg-space-6);
+  }
+}
