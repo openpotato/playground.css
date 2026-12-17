@@ -30,7 +30,7 @@ Download `playground.css` or `playground.min.css` from [GitHub Releases](https:/
 Alternatively, load a versioned stylesheet directly from [jsDelivr](https://www.jsdelivr.com/):
 
 ``` html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openpotato/playground.css@v0.3.1/playground.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openpotato/playground.css@v0.0.1/playground.min.css">
 ```
 
 Replace the version tag with the desired published release. No package manager or build step is required to use Playground.css.
