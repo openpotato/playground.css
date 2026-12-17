@@ -540,8 +540,7 @@
    * Both the control and its picker must opt in. Traditional and forced-colors selects
    * keep their existing appearance; listboxes and multiple selections are excluded.
    */
-  @supports (appearance: base-select) and selector(select::picker(select)) and
-    selector(select::picker-icon) {
+  @supports (appearance: base-select) and selector(select::picker(select)) and selector(select::picker-icon) {
     @media (forced-colors: none) {
       select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"])) {
         appearance: base-select;
@@ -579,26 +578,22 @@
         box-shadow: var(--pg-shadow);
       }
 
-      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))
-      option {
+      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"])) option {
         min-block-size: var(--pg-control-height);
         padding: 0.5rem 0.7rem;
         border-radius: var(--pg-control-radius);
       }
 
-      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))
-      option:checked {
+      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"])) option:checked {
         font-weight: 600;
       }
 
-      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))
-      option:focus {
+      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"])) option:focus {
         background: var(--pg-surface-muted);
       }
 
       @media (hover: hover) {
-        select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))
-        option:hover {
+        select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"])) option:hover {
           background: var(--pg-surface-muted);
         }
       }
@@ -772,6 +767,7 @@
 
   /* Animate visual feedback only, not dimensions or focus outlines. */
   @media (prefers-reduced-motion: no-preference) {
+
     :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button),
     input::file-selector-button {
       transition:
@@ -838,9 +834,8 @@
    * intrinsic sizes and defer its content-visibility change.
    */
   @media (prefers-reduced-motion: no-preference) {
-    @supports selector(details::details-content) and (interpolate-size: allow-keywords) and
-      (transition-behavior: allow-discrete) {
-      details > summary {
+    @supports selector(details::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+      details>summary {
         margin-block-end: 0;
         transition: margin-block-end var(--pg-duration-slow) var(--pg-easing);
       }
@@ -1028,8 +1023,7 @@
    * Use logical placement and try the other side on either axis if space is limited.
    * A centered fallback is retained for browsers without anchor positioning.
    */
-  @supports (position-area: block-end span-inline-end) and
-    (position-try-fallbacks: flip-block) and (position-anchor: auto) {
+  @supports (position-area: block-end span-inline-end) and (position-try-fallbacks: flip-block) and (position-anchor: auto) {
     [popover].pg-popover-anchor {
       position-anchor: auto;
       position-area: block-end span-inline-end;
@@ -1175,12 +1169,8 @@
   }
 
   .pg-skip-link:not(:focus) {
-    inline-size: 1px;
-    block-size: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
   }
 
   @media (forced-colors: active) {
@@ -1552,6 +1542,12 @@
   /* Opt into higher-quality wrapping for prose without affecting code or long lists. */
   .pg-text-pretty {
     text-wrap: pretty;
+  }
+
+  /* Preserve whitespace and indentation while allowing long lines to wrap within the available width. */
+  .pg-text-pre-wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .pg-text-sm {
