@@ -1,5 +1,5 @@
 /*!
- * Playground.css v0.0.2
+ * Playground.css v0.0.3
  * SPDX-License-Identifier: MIT
  *
  * MIT License
@@ -73,7 +73,11 @@
     --pg-on-accent: light-dark(#fff, #141414);
     --pg-link: var(--pg-text);
     --pg-focus: light-dark(#555, #ddd);
-    --pg-invalid: var(--pg-accent);
+    --pg-success: light-dark(#216b4b, #86dcb6);
+    --pg-error: light-dark(#b12835, #ffa0a9);
+    --pg-warning: light-dark(#805400, #ffd28b);
+    --pg-info: light-dark(#1d5e9f, #9ecaff);
+    --pg-invalid: var(--pg-error);
 
     /* Spacing scale and common spacing aliases. */
     --pg-space-0: 0;
@@ -92,12 +96,22 @@
     --pg-grid-min: 19rem;
     --pg-split-min: 22rem;
     --pg-form-grid-min: 12rem;
+    --pg-stat-grid-min: 8rem;
+    --pg-master-detail-master-min: 16rem;
+    --pg-master-detail-detail-min: 32rem;
 
     /* Component geometry and elevation. */
     --pg-panel-padding: clamp(1rem, 2.5vw, 1.5rem);
     --pg-radius: 0.65rem;
     --pg-control-radius: 0.4rem;
     --pg-control-height: 2.5rem;
+    --pg-preview-media-ratio: 8 / 5;
+    --pg-checkerboard-size: 1.25rem;
+    --pg-code-block-size: clamp(16rem, 45dvh, 24rem);
+    --pg-code-output-min-size: 7rem;
+    --pg-code-output-max-size: 24rem;
+    --pg-code-font-size: 1rem;
+    --pg-code-line-height: 1.6;
     --pg-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.25));
 
     /* Motion durations and easing. Applied only when reduced motion is not requested. */
@@ -131,11 +145,11 @@
   /* The optional theme switch changes the root scheme through native radio state.
    * An explicit data-theme on the root takes precedence over this mechanism.
    */
-  :root:not([data-theme]):has(.pg-theme-switch input[value="light"]:checked) {
+  :root:not([data-theme]):has(.pg-theme-switch > label > input[type="radio"][value="light"]:checked) {
     color-scheme: light;
   }
 
-  :root:not([data-theme]):has(.pg-theme-switch input[value="dark"]:checked) {
+  :root:not([data-theme]):has(.pg-theme-switch > label > input[type="radio"][value="dark"]:checked) {
     color-scheme: dark;
   }
 
@@ -175,6 +189,15 @@
   /* Closed native popovers must also remain hidden when given layout classes. */
   :where([popover]:not(:popover-open)) {
     display: none !important;
+  }
+
+  /* Older browsers cannot open native popovers. Hide their inactive surfaces and invokers
+   * rather than exposing fixed-position content or nonfunctional controls.
+   */
+  @supports not selector(:popover-open) {
+    :where([popover], [popovertarget]) {
+      display: none !important;
+    }
   }
 
   /* A column shell lets the main landmark grow to fill the viewport.
@@ -289,6 +312,7 @@
     border: 0;
     border-block-start: 1px solid var(--pg-border);
     margin-block: var(--pg-gap);
+    margin-inline: 0;
   }
 
   :where(blockquote) {
@@ -392,7 +416,7 @@
     margin-block-end: var(--pg-space);
   }
 
-  :where(.pg-panel > header > :last-child) {
+  :where(.pg-panel > header > :last-child):not(:where(dialog, [popover])) {
     margin-block-end: 0;
   }
 
@@ -404,7 +428,8 @@
     overflow-wrap: anywhere;
   }
 
-  .pg-preview {
+  .pg-preview,
+  .pg-preview-media {
     display: grid;
     place-items: center;
     min-block-size: 10rem;
@@ -417,9 +442,55 @@
     text-align: center;
   }
 
-  .pg-preview>* {
+  .pg-preview> :not(:where(dialog, [popover])),
+  .pg-preview-media> :not(:where(dialog, [popover])) {
     max-inline-size: 100%;
     margin-block: 0;
+  }
+
+  /* Reserve the preview area before media loads and scale its contents to fit. */
+  .pg-preview-media {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-block-size: 0;
+    aspect-ratio: var(--pg-preview-media-ratio);
+    padding: 0;
+    background: var(--pg-surface);
+    border-style: solid;
+    overflow: hidden;
+  }
+
+  .pg-preview-media>:where(img, canvas, svg, video) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    object-fit: contain;
+  }
+
+  /* Give text placeholders a preferred frame size without constraining their content.
+   * The empty grid item supplies the aspect ratio; longer text can grow the same track.
+   */
+  .pg-preview-media:has(> :is(p, .pg-preview-placeholder)) {
+    aspect-ratio: auto;
+    grid-template-rows: auto;
+  }
+
+  .pg-preview-media:has(> :is(p, .pg-preview-placeholder))::before {
+    content: "";
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    aspect-ratio: var(--pg-preview-media-ratio);
+    pointer-events: none;
+  }
+
+  .pg-preview-media>:where(p, .pg-preview-placeholder) {
+    grid-area: 1 / 1;
+    padding: var(--pg-space-4);
+    background: var(--pg-surface);
+    border-radius: var(--pg-control-radius);
+    overflow-wrap: anywhere;
+    min-inline-size: 0;
   }
 
   /* ----------------------------------------------------------------------------------------------
@@ -439,6 +510,33 @@
     font-size: 0.75rem;
     font-weight: 550;
     overflow-wrap: anywhere;
+  }
+
+  /* The status color also supplies the border and the subtle background tint. */
+  .pg-note-success,
+  .pg-badge-success {
+    color: var(--pg-success);
+  }
+
+  .pg-note-error,
+  .pg-badge-error {
+    color: var(--pg-error);
+  }
+
+  .pg-note-warning,
+  .pg-badge-warning {
+    color: var(--pg-warning);
+  }
+
+  .pg-note-info,
+  .pg-badge-info {
+    color: var(--pg-info);
+  }
+
+  :is(.pg-note-success, .pg-note-error, .pg-note-warning, .pg-note-info,
+    .pg-badge-success, .pg-badge-error, .pg-badge-warning, .pg-badge-info) {
+    background: color-mix(in srgb, currentColor 8%, var(--pg-surface));
+    border-color: currentColor;
   }
 
   .pg-brand {
@@ -493,6 +591,26 @@
     color: var(--pg-text);
   }
 
+  /* iOS WebKit can override border-box sizing and impose a minimum width on date/time
+   * controls (WebKit bug 301648). Disable its button appearance while retaining native pickers.
+   */
+  @supports (-webkit-touch-callout: none) {
+    :where(input[type="date"], input[type="time"], input[type="datetime-local"],
+      input[type="month"], input[type="week"]) {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+    }
+
+    /* Reserve a line for empty values and align them with other text inputs. */
+    :where(input[type="date"], input[type="time"], input[type="datetime-local"],
+      input[type="month"], input[type="week"])::-webkit-date-and-time-value {
+      margin: 0;
+      min-block-size: 1lh;
+      text-align: start;
+    }
+  }
+
   :where(input, textarea)::placeholder {
     color: var(--pg-muted);
     opacity: 1;
@@ -513,6 +631,35 @@
       max-block-size: 24rem;
       overflow: auto;
     }
+  }
+
+  /* Code panes share a height and preserve indentation. Long lines scroll within the pane. */
+  textarea.pg-code-editor,
+  pre.pg-code-output,
+  pre.pg-code-output-auto {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    block-size: var(--pg-code-block-size);
+    font-family: var(--pg-font-mono);
+    font-size: var(--pg-code-font-size);
+    line-height: var(--pg-code-line-height);
+    white-space: pre;
+    overflow-wrap: normal;
+    tab-size: 2;
+    overflow: auto;
+  }
+
+  textarea.pg-code-editor {
+    min-block-size: 4rem;
+    resize: vertical;
+  }
+
+  pre.pg-code-output-auto {
+    block-size: auto;
+    min-block-size: var(--pg-code-output-min-size);
+    max-block-size: var(--pg-code-output-max-size);
   }
 
   /* Only dropdown-style selects receive the custom chevron. Multiple and listbox-style
@@ -637,90 +784,131 @@
   /* Native user-invalid avoids marking pristine controls too early.
    * aria-invalid supports validation managed by the application.
    */
-  :where(input, select, textarea):user-invalid,
-  :where(input, select, textarea)[aria-invalid="true"] {
+  :where(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) {
     border-color: var(--pg-invalid);
     border-style: dashed;
   }
 
   /* ----------------------------------------------------------------------------------------------
-   * Choice labels
+   * Choice labels and descriptions
    *
-   * Pair a native checkbox or radio with a wrapping label. The input does not shrink and remains 
-   * aligned with the first line of longer label text.
+   * Preserve native radio and checkbox indicators. The optional content wrapper keeps a title
+   * and description aligned beside the control, also outside a selection list.
    * ---------------------------------------------------------------------------------------------- */
-  .pg-choice {
+  .pg-choice,
+  :where(.pg-selection-list > label) {
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
     min-block-size: 1.5rem;
-    min-inline-size: 1.5rem;
+    min-inline-size: 0;
     font-weight: 450;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
 
-  .pg-choice> :where(input[type="checkbox"], input[type="radio"]) {
+  :where(.pg-choice, .pg-selection-list > label)> :where(input[type="checkbox"], input[type="radio"]) {
     margin-block-start: 0.2rem;
+  }
+
+  /* Keep the native focus-visible indicator close to the control. Pointer selection
+   * uses the native checked indicator without an additional focus outline.
+   */
+  :where(input[type="checkbox"], input[type="radio"]):focus-visible {
+    outline-offset: 2px;
+  }
+
+  :where(.pg-choice, .pg-selection-list > label):has(> input:disabled) {
+    color: var(--pg-muted);
+    cursor: not-allowed;
+  }
+
+  .pg-choice-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .pg-choice-description {
+    color: var(--pg-muted);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.4;
   }
 
   /* ----------------------------------------------------------------------------------------------
    * Theme switch
    *
-   * Style a radio group as a segmented control. Native radios are visually hidden, not removed 
-   * from keyboard navigation, and their focus is drawn on the labels.
+   * Style a radio group as a segmented control. If :has() is unavailable, the system theme
+   * remains active and the unavailable switch is hidden. Use one switch per document.
    * ---------------------------------------------------------------------------------------------- */
   .pg-theme-switch {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.15rem;
-    border: 1px solid var(--pg-border);
-    background: var(--pg-surface);
-    border-radius: var(--pg-control-radius);
-    padding: 0.2rem;
+    display: none;
   }
 
-  .pg-theme-switch label {
-    position: relative;
-    min-block-size: 1.5rem;
-    padding: 0.3rem 0.65rem;
-    cursor: pointer;
-    border-radius: calc(var(--pg-control-radius) - 0.15rem);
-    color: var(--pg-muted);
-    font-size: 0.8125rem;
-  }
+  @supports selector(:has(*)) {
+    .pg-theme-switch {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.15rem;
+      border: 1px solid var(--pg-border);
+      background: var(--pg-surface);
+      border-radius: var(--pg-control-radius);
+      padding: 0.2rem;
+    }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .pg-theme-switch label {
-      transition:
-        background-color var(--pg-duration-fast) var(--pg-easing),
-        color var(--pg-duration-fast) var(--pg-easing);
+    .pg-theme-switch>label {
+      position: relative;
+      min-block-size: 1.5rem;
+      padding: 0.3rem 0.65rem;
+      border: 1px solid transparent;
+      border-radius: max(0px, calc(var(--pg-control-radius) - 0.15rem));
+      color: var(--pg-muted);
+      font-size: 0.8125rem;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+
+    .pg-theme-switch>label:has(> input:checked) {
+      background: var(--pg-accent);
+      color: var(--pg-on-accent);
     }
   }
 
-  .pg-theme-switch label:has(input:checked) {
-    background: var(--pg-accent);
-    color: var(--pg-on-accent);
-  }
-
-  .pg-theme-switch input {
+  /* The theme switch and tabs need custom visual indicators. Keep their radios native and
+   * focusable, and show focus on the corresponding visible label even after arrow-key moves.
+   * Ordinary choices and selection lists do not hide the native controls.
+   */
+  .pg-theme-switch>label>input[type="radio"],
+  .pg-tabs>input[type="radio"] {
     position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
     inline-size: 1px;
     block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
     overflow: hidden;
     clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .pg-theme-switch label:has(input:focus-visible) {
+  .pg-theme-switch>label:focus-within,
+  .pg-tabs>input[type="radio"]:focus+label {
     outline: 2px solid var(--pg-focus);
-    outline-offset: 2px;
+    outline-offset: -2px;
   }
 
   /* ----------------------------------------------------------------------------------------------
    * Buttons and action links
    *
    * Share a visual treatment between native buttons, the file selector button and pg-button links. 
-   * Links still navigate; native buttons still perform actions.
+   * Links still navigate and native buttons still perform actions.
    * ---------------------------------------------------------------------------------------------- */
   :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button),
   input::file-selector-button {
@@ -768,7 +956,8 @@
   /* Animate visual feedback only, not dimensions or focus outlines. */
   @media (prefers-reduced-motion: no-preference) {
 
-    :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button),
+    :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button,
+      .pg-theme-switch > label, .pg-selection-list > label),
     input::file-selector-button {
       transition:
         background-color var(--pg-duration-fast) var(--pg-easing),
@@ -798,10 +987,85 @@
   }
 
   /* Disabled native controls retain browser behavior and receive a subdued appearance. */
-  :where(button, input, select, textarea):disabled,
-  fieldset:disabled :where(button, input, select, textarea) {
+  :where(button, input, select, textarea):disabled {
     opacity: 0.55;
     cursor: not-allowed;
+  }
+
+  /* Group direct child choice labels or buttons in a single frame. A fieldset and legend
+   * name related native choices. Their indicators and keyboard behavior remain native;
+   * application-managed toggle buttons use aria-pressed.
+   */
+  .pg-selection-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pg-space-1);
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--pg-space-1);
+    border: 1px solid var(--pg-control-border);
+    border-radius: var(--pg-radius);
+    background: var(--pg-surface);
+  }
+
+  .pg-selection-list>:is(button, label) {
+    min-block-size: var(--pg-control-height);
+    min-inline-size: 0;
+    inline-size: 100%;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid transparent;
+    border-radius: var(--pg-control-radius);
+    justify-content: flex-start;
+    text-align: start;
+    background: transparent;
+  }
+
+  .pg-selection-list>button {
+    color: var(--pg-text);
+  }
+
+  .pg-selection-list>label {
+    font-weight: 600;
+  }
+
+  .pg-selection-list>:is(button[aria-pressed="true"], label:has(> input:checked)) {
+    background: color-mix(in srgb, var(--pg-accent) 10%, var(--pg-surface));
+  }
+
+  /* Only application-managed toggle buttons need a non-native selection indicator. Its
+   * reserved space prevents layout shifts. Native radios and checkboxes stay visible.
+   */
+  .pg-selection-list>button[aria-pressed]::after {
+    content: "";
+    flex: none;
+    inline-size: 0.4rem;
+    block-size: 0.75rem;
+    margin-inline-start: auto;
+    margin-inline-end: 0.2rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-0.1rem) rotate(45deg);
+    visibility: hidden;
+  }
+
+  .pg-selection-list>button[aria-pressed="true"]::after {
+    visibility: visible;
+  }
+
+  .pg-selection-list>button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) {
+    .pg-selection-list>:is(button:not([aria-pressed="true"], :disabled),
+      label:has(> input:not(:checked, :disabled))):hover {
+      background: var(--pg-surface-muted);
+    }
+
+    .pg-selection-list>:is(button[aria-pressed="true"]:not(:disabled),
+      label:has(> input:checked:not(:disabled))):hover {
+      background: color-mix(in srgb, var(--pg-accent) 16%, var(--pg-surface));
+    }
   }
 
   /* ----------------------------------------------------------------------------------------------
@@ -826,7 +1090,7 @@
     margin-block-end: 0.75rem;
   }
 
-  details> :last-child {
+  details> :last-child:not(:where(dialog, [popover])) {
     margin-block-end: 0;
   }
 
@@ -925,23 +1189,15 @@
    * Radio-based tabs
    *
    * Repeat radio input, label and panel as adjacent siblings with a shared radio name.
-   * Use matching input IDs and label for attributes. Radio state controls visibility without 
-   * scripting; flex ordering places the labels before the active panel.
+   * Use unique input IDs and a unique radio name for each instance. Radio state controls
+   * visibility without scripting; flex ordering places labels before the active panel.
    * ---------------------------------------------------------------------------------------------- */
   .pg-tabs {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     min-inline-size: 0;
-  }
-
-  /* Visually hide the radios while keeping their native focus and keyboard interaction. */
-  .pg-tabs>input[type="radio"] {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   .pg-tabs>label {
@@ -964,10 +1220,8 @@
   }
 
   /* Reflect the radio's focus on the visible label. */
-  .pg-tabs>input:focus-visible+label {
+  .pg-tabs>input[type="radio"]:focus+label {
     z-index: 1;
-    outline: 2px solid var(--pg-focus);
-    outline-offset: -2px;
     border-radius: var(--pg-control-radius);
   }
 
@@ -990,7 +1244,7 @@
     display: none !important;
   }
 
-  .pg-tab-panel> :last-child {
+  .pg-tab-panel> :last-child:not(:where(dialog, [popover])) {
     margin-block-end: 0;
   }
 
@@ -1102,24 +1356,35 @@
       padding-inline-end: 0.7rem;
     }
 
-    .pg-theme-switch label:has(input:focus-visible) {
-      outline-color: Highlight;
+    /* Keep selected borders distinct from the focused label's outline. */
+    .pg-theme-switch>label:has(> input:checked) {
+      border-color: Highlight;
     }
 
-    .pg-theme-switch label:has(input:checked) {
-      outline: 2px solid Highlight;
+    .pg-theme-switch>label:focus-within,
+    .pg-tabs>input[type="radio"]:focus+label {
+      outline-color: Highlight;
     }
 
     :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button) {
       border-color: ButtonText;
     }
 
-    .pg-tabs>input:checked+label {
-      border-block-end-color: Highlight;
+    .pg-selection-list {
+      border-color: ButtonText;
     }
 
-    .pg-tabs>input:focus-visible+label {
+    .pg-selection-list>:is(button[aria-pressed="true"], label:has(> input:checked)) {
+      border-color: Highlight;
+    }
+
+    .pg-selection-list>button:focus-visible {
       outline-color: Highlight;
+      outline-offset: -4px;
+    }
+
+    .pg-tabs>input:checked+label {
+      border-block-end-color: Highlight;
     }
 
     .pg-panel {
@@ -1128,6 +1393,10 @@
 
     .pg-note {
       border-inline-start-color: CanvasText;
+    }
+
+    .pg-badge {
+      border-color: CanvasText;
     }
   }
 
@@ -1169,8 +1438,12 @@
   }
 
   .pg-skip-link:not(:focus) {
-    opacity: 0;
-    pointer-events: none;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   @media (forced-colors: active) {
@@ -1212,8 +1485,11 @@
     border-block-start: 1px solid var(--pg-border);
   }
 
-  /* Avoid an extra trailing content margin next to a container's own padding. */
-  :where(body > header, body > main, body > footer, .pg-panel, .pg-note, .pg-preview)> :last-child {
+  /* Reset ordinary trailing content margins. Native overlays need their own auto margins
+   * for centering or anchor positioning, even when placed inside a layout container.
+   */
+  :where(body > header, body > main, body > footer, .pg-panel, .pg-note, .pg-preview,
+    .pg-preview-media)> :last-child:not(:where(dialog, [popover])) {
     margin-block-end: 0;
   }
 
@@ -1285,6 +1561,54 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-form-grid-min)), 1fr));
   }
 
+  /* Allow each pane to fill a row when there is too little space for both panes.
+   * Exclude a fieldset's legend when identifying the first and subsequent panes.
+   */
+  .pg-master-detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--pg-gap);
+    min-inline-size: 0;
+  }
+
+  .pg-master-detail>:not(legend, dialog, [popover]) {
+    flex: 1 1 var(--pg-master-detail-master-min);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .pg-master-detail>:not(legend, dialog, [popover])~:not(legend, dialog, [popover]) {
+    flex: 2 1 var(--pg-master-detail-detail-min);
+  }
+
+  /* Keep each term and value together as columns reflow in a description list. */
+  .pg-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-stat-grid-min)), 1fr));
+    align-items: start;
+    gap: var(--pg-space-2);
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .pg-stat-grid>div {
+    min-inline-size: 0;
+  }
+
+  .pg-stat-grid>div>dt {
+    color: var(--pg-muted);
+    font-size: 0.875rem;
+    font-weight: 450;
+  }
+
+  .pg-stat-grid>div>dd {
+    margin: 0;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
   /* Center grid items on both axes. */
   .pg-center {
     display: grid;
@@ -1294,7 +1618,7 @@
 
   /* Reset direct child block margins so the gap controls spacing between layout items. */
   :where(.pg-stack, .pg-inline, .pg-grid, .pg-split, .pg-form-grid, .pg-center,
-    .pg-toolbar, .pg-actions)>* {
+    .pg-master-detail, .pg-toolbar, .pg-actions)> :not(:where(dialog, [popover])) {
     min-inline-size: 0;
     margin-block: 0;
   }
@@ -1310,7 +1634,7 @@
     min-inline-size: 0;
   }
 
-  .pg-field>* {
+  .pg-field> :not(:where(dialog, [popover])) {
     margin-block: 0;
   }
 
@@ -1445,6 +1769,22 @@
     align-items: stretch;
   }
 
+  .pg-self-start {
+    align-self: flex-start;
+  }
+
+  .pg-self-center {
+    align-self: center;
+  }
+
+  .pg-self-end {
+    align-self: flex-end;
+  }
+
+  .pg-self-stretch {
+    align-self: stretch;
+  }
+
   .pg-justify-start {
     justify-content: flex-start;
   }
@@ -1544,7 +1884,11 @@
     text-wrap: pretty;
   }
 
-  /* Preserve whitespace and indentation while allowing long lines to wrap within the available width. */
+  .pg-text-pre {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+
   .pg-text-pre-wrap {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -1568,12 +1912,26 @@
 
   .pg-mono {
     font-family: var(--pg-font-mono);
-    font-size: 0.875em;
   }
 
   .pg-muted {
     color: var(--pg-muted);
-    font-size: 0.875rem;
+  }
+
+  .pg-text-success {
+    color: var(--pg-success);
+  }
+
+  .pg-text-error {
+    color: var(--pg-error);
+  }
+
+  .pg-text-warning {
+    color: var(--pg-warning);
+  }
+
+  .pg-text-info {
+    color: var(--pg-info);
   }
 
   /* ----------------------------------------------------------------------------------------------
@@ -1603,6 +1961,20 @@
 
   .pg-surface-muted {
     background-color: var(--pg-surface-muted);
+  }
+
+  /* A checkerboard reveals transparent pixels against the active theme's surfaces. */
+  .pg-checkerboard {
+    background-color: var(--pg-surface);
+    background-image: conic-gradient(var(--pg-surface-muted) 25%, transparent 0 50%,
+      var(--pg-surface-muted) 0 75%, transparent 0);
+    background-size: var(--pg-checkerboard-size) var(--pg-checkerboard-size);
+  }
+
+  @media (forced-colors: active) {
+    .pg-checkerboard {
+      background-image: none;
+    }
   }
 
   /* ----------------------------------------------------------------------------------------------

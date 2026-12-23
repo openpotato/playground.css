@@ -14,7 +14,11 @@ Important usage notes:
 - The system color scheme is the default. Use `data-theme="light"`, `data-theme="dark"` or `data-theme="auto"` on the root or a subtree. Leave the root attribute unset when using the CSS-only `pg-theme-switch`. Its radio inputs must be nested in their labels.
 - Native controls, dialogs and popovers retain their browser behavior. Application-specific logic is the caller's responsibility.
 - Newer capabilities, including anchored popovers, content-sized textareas, customizable selects, container queries and transitions, use progressive enhancement.
-- Radio-based tabs require adjacent radio, label and panel siblings; they are not a scripted ARIA tab widget. Keep native controls and overlay semantics.
+- Use `pg-choice` on labels with native radios or checkboxes. Optional title and description use `pg-choice-content` and `pg-choice-description`. Wrap related choices in a fieldset and legend; add `pg-selection-list` for full-width rows with selected background and hover feedback. Native indicators remain visible. Direct child buttons with `aria-pressed` support application-managed selection.
+- Native checkbox and radio focus outlines use `:focus-visible`, following browser keyboard-focus heuristics without an extra ring after pointer selection. The radio-based theme switch and tabs use visible label focus styling because their native inputs are visually hidden.
+- Radio-based tabs require adjacent radio, label and panel siblings, matching input IDs and labels, and a distinct radio name per instance. They are not a scripted ARIA tab widget. Use one theme switch per document.
+- The `pg-muted` and `pg-mono` utilities change only color and font family, respectively. Combine with `pg-text-sm` or another explicit size as needed.
+- The modern CSS baseline includes cascade layers, logical properties, `light-dark()`, `color-mix()` and `:has()`. Native popovers and declarative dialog commands depend on browser HTML support.
 - Consult the readable stylesheet for authoritative class names, token definitions and cascade behavior.
 
 ## Documentation
@@ -35,6 +39,8 @@ Important usage notes:
 - [Interactive showcase](https://openpotato.github.io/playground.css/): Live HTML and CSS examples organized by the four cascade layers.
 - [Foundation](https://openpotato.github.io/playground.css/#foundation): Design tokens, themes, typography, semantic element defaults and keyboard focus.
 - [Components](https://openpotato.github.io/playground.css/#components): Surfaces, native controls, buttons, tables, tabs, disclosures, dialogs and popovers.
+- [Selection lists](https://openpotato.github.io/playground.css/#selection-lists): Full-width native radio and checkbox choices with optional descriptions, and application-managed button selection.
+- [Media previews](https://openpotato.github.io/playground.css/#media-browser): Compact general content and media frames, checkerboard transparency and empty states.
 - [Layout](https://openpotato.github.io/playground.css/#layout): Containers, stack, inline, grid, split, toolbar, form fields and scroll regions.
 - [Utilities](https://openpotato.github.io/playground.css/#utilities): Flexbox, grid columns, alignment, sizing, container queries, typography, surfaces, spacing and visibility.
 

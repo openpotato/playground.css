@@ -67,9 +67,10 @@ jobs:
         run: |
           test -s playground.css
           test -s playground.min.css
+          test -s llms.txt
           grep -Fq 'SPDX-License-Identifier: MIT' playground.min.css
           mkdir -p "$RUNNER_TEMP/playground"
-          cp index.html playground.css playground.min.css README.md LICENSE "$RUNNER_TEMP/playground/"
+          cp index.html playground.css playground.min.css README.md LICENSE llms.txt "$RUNNER_TEMP/playground/"
 
       - name: Upload distribution
         uses: actions/upload-artifact@v7
@@ -158,7 +159,7 @@ jobs:
           fi
 
           # Check that the artifact belongs to this source revision.
-          for file in playground.css index.html README.md LICENSE; do
+          for file in playground.css index.html README.md LICENSE llms.txt; do
             cmp "$file" "$release_dir/$file"
           done
           test -s "$release_dir/playground.min.css"
