@@ -1,6 +1,6 @@
 {
   "name": "playground-css",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "private": true,
   "description": "A lightweight, dependency-free CSS foundation for developer playgrounds.",
   "license": "MIT",
