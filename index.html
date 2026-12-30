@@ -5,7 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Explore Playground.css: foundation, components, layout and utilities.">
+  <meta name="description"
+    content="Explore the foundations, native controls, responsive layouts and utilities of Playground.css.">
   <title>Playground.css in Action</title>
   <link rel="stylesheet" href="playground.css">
 </head>
@@ -15,8 +16,8 @@
   <!-- Accessible skip link: visible on keyboard focus, allowing users to bypass navigation. -->
   <a class="pg-skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="pg-toolbar">
-    <a class="pg-brand" href="./">Playground.css</a>
+  <header class="pg-inline pg-gap-3 pg-justify-between">
+    <a class="pg-brand" href="#main-content">Playground.css</a>
     <div id="theme-switch" class="pg-theme-switch" role="radiogroup" aria-label="Color theme">
       <label><input type="radio" name="theme" value="auto" checked>System</label>
       <label><input type="radio" name="theme" value="light">Light</label>
@@ -26,18 +27,61 @@
 
   <main id="main-content" class="pg-stack pg-gap-6" tabindex="-1">
     <section class="pg-stack" aria-labelledby="showcase-heading">
-      <h1 id="showcase-heading">Playground.css in Action</h1>
+      <div class="pg-inline pg-gap-3">
+        <h1 id="showcase-heading">Playground.css in Action</h1>
+      </div>
       <p class="pg-text-pretty">A lightweight, open-source stylesheet for developer playgrounds and standalone
-        web tools. Discover its four cascade layers through interactive examples of native HTML controls,
-        components, responsive layouts and utility classes, all without JavaScript.
-      </p>
-      <nav class="pg-inline pg-gap-4" aria-label="Showcase sections">
-        <a href="#foundation">Foundation</a>
-        <a href="#components">Components</a>
-        <a href="#layout">Layout</a>
-        <a href="#utilities">Utilities</a>
+        web tools. This showcase works without JavaScript.</p>
+      <nav id="contents" class="pg-stack pg-gap-3 pg-text-break" aria-label="Showcase contents" tabindex="-1">
+        <div class="pg-inline pg-gap-3">
+          <a href="#foundation">Foundation</a>
+          <a href="#components">Components</a>
+          <a href="#layout">Layout</a>
+          <a href="#utilities">Utilities</a>
+        </div>
+        <details>
+          <summary>Browse by topic</summary>
+          <div class="pg-grid-compact pg-gap-3">
+            <div class="pg-stack pg-gap-1">
+              <strong>Foundation</strong>
+              <a href="#themes">Tokens and themes</a>
+              <a href="#typography">Typography</a>
+              <a href="#rich-content">Rich content</a>
+              <a href="#accessibility">Keyboard and motion</a>
+            </div>
+            <div class="pg-stack pg-gap-1">
+              <strong>Components</strong>
+              <a href="#status">Status colors</a>
+              <a href="#inputs-heading">Form controls</a>
+              <a href="#selection-lists">Selection lists</a>
+              <a href="#buttons">Buttons and links</a>
+              <a href="#disclosure">Disclosure</a>
+              <a href="#overlays">Dialogs and popovers</a>
+              <a href="#menus">Menus and submenus</a>
+              <a href="#media-browser">Media previews</a>
+              <a href="#description-lists">Description lists</a>
+              <a href="#tables">Tables and tabs</a>
+            </div>
+            <div class="pg-stack pg-gap-1">
+              <strong>Layout</strong>
+              <a href="#container-layouts-heading">Page containers</a>
+              <a href="#flex-layouts-heading">Flex layouts</a>
+              <a href="#adaptive-layouts-heading">Grids and panes</a>
+              <a href="#grid-compact">Compact grid</a>
+              <a href="#grid-equal">Equal columns</a>
+              <a href="#grid-panes">Unequal columns</a>
+            </div>
+            <div class="pg-stack pg-gap-1">
+              <strong>Utilities</strong>
+              <a href="#layout-utilities-heading">Alignment</a>
+              <a href="#spacing-utilities-heading">Sizing and spacing</a>
+              <a href="#text-utilities-heading">Text wrapping</a>
+              <a href="#surface-utilities-heading">Surfaces and visibility</a>
+            </div>
+          </div>
+        </details>
       </nav>
-      <div class="pg-actions">
+      <div class="pg-inline pg-gap-3">
         <a class="pg-button" href="playground.css" download>Get the stylesheet</a>
         <a class="pg-button pg-secondary" href="playground.min.css" download>Get minified CSS</a>
         <a href="https://github.com/openpotato/playground.css/wiki">Documentation</a>
@@ -52,32 +96,32 @@
         <code>playground.foundation</code>
       </header>
 
-      <section class="pg-panel pg-stack" aria-labelledby="tokens-heading">
+      <section id="themes" class="pg-stack" aria-labelledby="tokens-heading">
         <header>
           <h3 id="tokens-heading">Design tokens and themes</h3>
           <p>Colors adapt to the selected theme. Override custom properties to customize the
             entire page or a single subtree.</p>
         </header>
-        <div class="pg-grid pg-gap-2" style="--pg-grid-min: 9rem">
+        <div class="pg-grid-compact pg-align-stretch pg-gap-2 pg-text-break">
           <div class="pg-stack pg-gap-1">
-            <div class="pg-border pg-p-4" style="background: var(--pg-bg)">Page</div>
+            <div class="pg-border pg-rounded pg-p-4">Page</div>
             <code>--pg-bg</code>
           </div>
           <div class="pg-stack pg-gap-1">
-            <div class="pg-surface pg-border pg-p-4">Surface</div>
+            <div class="pg-surface pg-border pg-rounded pg-p-4">Surface</div>
             <code>--pg-surface</code>
           </div>
           <div class="pg-stack pg-gap-1">
-            <div class="pg-surface-muted pg-border pg-p-4">Muted surface</div>
+            <div class="pg-surface-muted pg-border pg-rounded pg-p-4">Muted surface</div>
             <code>--pg-surface-muted</code>
           </div>
           <div class="pg-stack pg-gap-1">
-            <div class="pg-p-4" style="background: var(--pg-accent); color: var(--pg-on-accent)">Accent</div>
+            <a class="pg-button pg-rounded pg-text-base pg-p-4 pg-grow" href="#buttons">Accent buttons</a>
             <code>--pg-accent</code>
           </div>
         </div>
 
-        <div class="pg-grid pg-align-stretch" style="--pg-grid-min: 13rem">
+        <div class="pg-grid pg-align-stretch">
           <div data-theme="light" class="pg-panel pg-stack pg-gap-2">
             <h4>Light</h4>
             <p class="pg-muted pg-text-sm">Muted text and a themed surface.</p>
@@ -112,7 +156,7 @@
       </section>
 
       <div class="pg-grid pg-align-stretch">
-        <section class="pg-panel pg-stack">
+        <section id="typography" class="pg-panel pg-stack">
           <h3>Typography</h3>
           <div>
             <h4>Section heading</h4>
@@ -133,7 +177,7 @@
           </dl>
         </section>
 
-        <section class="pg-panel pg-stack">
+        <section id="rich-content" class="pg-panel pg-stack">
           <h3>Lists and rich content</h3>
           <ul>
             <li>Native unordered lists</li>
@@ -147,14 +191,14 @@
           </ol>
           <p>Use <abbr title="HyperText Markup Language">HTML</abbr> without additional
             framework-specific markup.</p>
-          <p>Press <kbd>Tab</kbd> to move between interactive elements and
-            <kbd>Shift</kbd> + <kbd>Tab</kbd> to move backwards.
-          </p>
-          <p><samp>Validation complete.</samp></p>
+          <p>Search match in <mark>library</mark>-index.xml</p>
+          <p>Changed file format from <del>XML</del> to <ins>JSON</ins>.</p>
+          <address>Project contact<br><a href="https://github.com/openpotato/playground.css/issues">Issue tracker</a>
+          </address>
         </section>
 
-        <section class="pg-panel pg-stack">
-          <h3>Code and keyboard focus</h3>
+        <section id="accessibility" class="pg-panel pg-stack">
+          <h3>Keyboard and motion</h3>
           <figure class="pg-mx-0">
             <pre tabindex="0" role="group" aria-label="Sample HTML"><code>&lt;!doctype html&gt;
 &lt;html lang="en"&gt;
@@ -165,11 +209,21 @@
 &lt;/html&gt;</code></pre>
             <figcaption>Preformatted content scrolls horizontally when necessary.</figcaption>
           </figure>
-          <p>Press <kbd>Tab</kbd> to see the focus outline on the link and button.</p>
-          <a href="#theme-switch">Go to the theme switch</a>
-          <button type="button" class="pg-secondary" popovertarget="demo-info">Focus example</button>
+          <p>Press <kbd>Tab</kbd> to follow the focus ring. The disabled button is skipped.
+            Press <kbd>Shift</kbd> + <kbd>Tab</kbd> to go back.</p>
+          <div class="pg-inline pg-gap-3">
+            <a href="#theme-switch">Theme switch</a>
+            <button type="button" disabled>Disabled</button>
+            <button type="button" class="pg-secondary" popovertarget="demo-info">Open popover</button>
+          </div>
+          <details>
+            <summary>Try reduced motion</summary>
+            <p>Turn on reduced motion in your system settings, then reopen this panel or the popover.
+              Playground.css skips the transitions.</p>
+          </details>
         </section>
       </div>
+      <a class="pg-self-start pg-text-sm" href="#contents">Back to contents</a>
     </section>
 
     <!-- Components: surfaces, native controls, feedback and interactive elements. -->
@@ -183,7 +237,7 @@
       <section class="pg-stack" aria-labelledby="surface-feedback-heading">
         <h3 id="surface-feedback-heading">Surfaces, labels and feedback</h3>
         <div class="pg-grid pg-align-stretch">
-          <section class="pg-panel pg-stack">
+          <section id="panels" class="pg-panel pg-stack">
             <h4>Panels and notes</h4>
             <div class="pg-panel">
               <h5>Panel</h5>
@@ -198,9 +252,9 @@
             </div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="branding" class="pg-panel pg-stack">
             <h4>Branding and labels</h4>
-            <div class="pg-toolbar">
+            <div class="pg-inline pg-gap-3 pg-justify-between">
               <a class="pg-brand" href="#main-content">Playground.css</a>
               <span class="pg-badge">Well-formed</span>
             </div>
@@ -209,18 +263,27 @@
               <span class="pg-badge">UTF-8</span>
               <span class="pg-badge">Local file</span>
             </div>
-            <p class="pg-muted pg-text-sm">Badges provide compact supplementary status or metadata.</p>
+            <p class="pg-muted pg-text-sm">Use badges for short labels. Adjust their corners with
+              <code>--pg-badge-radius</code> (default <code>0.75rem</code>).
+            </p>
             <div class="pg-inline pg-gap-2">
               <code>pg-brand</code><code>pg-badge</code>
             </div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="progress-and-capacity" class="pg-panel pg-stack">
             <h4>Progress and capacity</h4>
             <div class="pg-field">
               <label for="progress">Processing</label>
               <progress id="progress" value="68" max="100">68%</progress>
             </div>
+            <details>
+              <summary>Indeterminate progress</summary>
+              <div class="pg-field">
+                <label for="pending">Waiting for the first record</label>
+                <progress id="pending">Waiting</progress>
+              </div>
+            </details>
             <div class="pg-field">
               <label for="capacity">Storage capacity</label>
               <meter id="capacity" min="0" max="100" low="20" high="80" optimum="50" value="42">42%</meter>
@@ -234,39 +297,38 @@
             <p>Switch the <a href="#theme-switch">color theme</a> to see how badges, text and notes
               adapt to light and dark backgrounds.</p>
           </header>
-          <div class="pg-grid pg-align-stretch" style="--pg-grid-min: 14rem">
+          <div class="pg-grid-compact pg-align-stretch">
             <div class="pg-stack pg-gap-2">
-              <div class="pg-toolbar">
-                <span class="pg-badge pg-badge-success">Success</span>
-                <code class="pg-text-success">--pg-success</code>
+              <div class="pg-inline pg-gap-3 pg-justify-between">
+                <span class="pg-badge pg-success">Success</span>
+                <code class="pg-success">pg-success</code>
               </div>
-              <div class="pg-note pg-note-success pg-grow">Both records are valid.</div>
+              <div class="pg-note pg-success pg-grow">Both records are valid.</div>
             </div>
             <div class="pg-stack pg-gap-2">
-              <div class="pg-toolbar">
-                <span class="pg-badge pg-badge-info">Info</span>
-                <code class="pg-text-info">--pg-info</code>
+              <div class="pg-inline pg-gap-3 pg-justify-between">
+                <span class="pg-badge pg-info">Info</span>
+                <code class="pg-info">pg-info</code>
               </div>
-              <div class="pg-note pg-note-info pg-grow">Showing rows 1–10.</div>
+              <div class="pg-note pg-info pg-grow">Showing rows 1–10.</div>
             </div>
             <div class="pg-stack pg-gap-2">
-              <div class="pg-toolbar">
-                <span class="pg-badge pg-badge-warning">Warning</span>
-                <code class="pg-text-warning">--pg-warning</code>
+              <div class="pg-inline pg-gap-3 pg-justify-between">
+                <span class="pg-badge pg-warning">Warning</span>
+                <code class="pg-warning">pg-warning</code>
               </div>
-              <div class="pg-note pg-note-warning pg-grow">One title is missing.</div>
+              <div class="pg-note pg-warning pg-grow">One title is missing.</div>
             </div>
             <div class="pg-stack pg-gap-2">
-              <div class="pg-toolbar">
-                <span class="pg-badge pg-badge-error">Error</span>
-                <code class="pg-text-error">--pg-error</code>
+              <div class="pg-inline pg-gap-3 pg-justify-between">
+                <span class="pg-badge pg-error">Error</span>
+                <code class="pg-error">pg-error</code>
               </div>
-              <div class="pg-note pg-note-error pg-grow">Duplicate book ID.</div>
+              <div class="pg-note pg-error pg-grow">Duplicate book ID.</div>
             </div>
           </div>
-          <p class="pg-muted pg-text-sm">Pair <code>pg-badge</code> or <code>pg-note</code> with a variant such as
-            <code>pg-badge-warning</code> or <code>pg-note-warning</code>. Use <code>pg-text-warning</code>
-            on its own for inline text.
+          <p class="pg-muted pg-text-sm">Use the same status class on text, a <code>pg-badge</code> or a
+            <code>pg-note</code>. Badges and notes also get a matching border and background tint.
           </p>
         </section>
       </section>
@@ -274,31 +336,36 @@
       <section class="pg-stack" aria-labelledby="inputs-heading">
         <h3 id="inputs-heading">Form controls</h3>
         <div class="pg-grid pg-align-stretch">
-          <section class="pg-panel pg-stack">
+          <section id="text-inputs" class="pg-panel pg-stack">
             <h4>Text inputs</h4>
             <div class="pg-field">
               <label for="document-name">Document name</label>
               <input id="document-name" type="text" placeholder="Untitled document">
             </div>
             <div class="pg-field">
-              <label for="search">Search</label>
-              <input id="search" type="search" placeholder="Search elements">
+              <label for="search">Search elements</label>
+              <input id="search" type="search" list="elements" placeholder="Try book">
+              <datalist id="elements">
+                <option value="book"></option>
+                <option value="bookshelf"></option>
+                <option value="library"></option>
+              </datalist>
             </div>
             <div class="pg-field">
               <label for="email">Email</label>
               <input id="email" type="email" placeholder="name@example.com">
             </div>
             <div class="pg-field">
-              <label for="readonly">Read-only</label>
-              <input id="readonly" type="text" value="UTF-8" readonly>
+              <label for="readonly">Output file (read-only)</label>
+              <input id="readonly" type="text" value="out.xml" readonly>
             </div>
             <div class="pg-field">
               <label for="disabled-input">Disabled</label>
-              <input id="disabled-input" type="text" value="Unavailable" disabled>
+              <input id="disabled-input" type="text" value="Locked" disabled>
             </div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="selects" class="pg-panel pg-stack">
             <h4>Selects</h4>
             <div class="pg-field">
               <label for="format">Traditional select</label>
@@ -328,9 +395,9 @@
             <code>pg-select-custom</code>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="specialized-inputs" class="pg-panel pg-stack">
             <h4>Specialized inputs</h4>
-            <div class="pg-form-grid pg-gap-2">
+            <div class="pg-grid-compact pg-gap-2">
               <div class="pg-field">
                 <label for="date">Date</label>
                 <input id="date" type="date">
@@ -358,7 +425,7 @@
             </div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="textareas" class="pg-panel pg-stack">
             <h4>Textareas</h4>
             <div class="pg-field">
               <label for="fixed-text">Standard textarea</label>
@@ -370,15 +437,22 @@
                 aria-describedby="notes-help"></textarea>
               <small id="notes-help" class="pg-field-help">Grows with its contents where supported.</small>
             </div>
-            <code>pg-autosize</code>
+            <div class="pg-field">
+              <label for="code-input">Code editor</label>
+              <textarea id="code-input" class="pg-code-editor pg-h-full" rows="3" spellcheck="false"
+                autocapitalize="off">.pg-panel {
+  --pg-panel-padding: 1rem;
+}</textarea>
+            </div>
+            <div class="pg-inline pg-gap-2">
+              <code>pg-autosize</code><code>pg-code-editor</code>
+            </div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="choices" class="pg-panel pg-stack">
             <h4>Individual choices and fieldsets</h4>
             <p>Use <code>pg-choice</code> on a label for a native radio button or checkbox.
-              Add an optional description with <code>pg-choice-content</code> and
-              <code>pg-choice-description</code>.
-            </p>
+              Wrap the title and description together to align them beside the control.</p>
             <fieldset>
               <legend>Formatting</legend>
               <div class="pg-stack pg-gap-2">
@@ -408,7 +482,7 @@
             </div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="validation" class="pg-panel pg-stack">
             <h4>Help and validation</h4>
             <div class="pg-field">
               <label for="document-title">Document title</label>
@@ -417,8 +491,10 @@
             </div>
             <div class="pg-field">
               <label for="invalid-id">Invalid identifier</label>
-              <input id="invalid-id" type="text" value="my id" aria-invalid="true" aria-describedby="invalid-id-error">
-              <small id="invalid-id-error" class="pg-field-error">Identifiers cannot contain spaces.</small>
+              <input id="invalid-id" type="text" value="book 82" aria-invalid="true"
+                aria-describedby="invalid-id-error">
+              <small id="invalid-id-error" class="pg-field-error">Remove the space in the identifier.
+                Try <strong>book-82</strong>.</small>
             </div>
             <p class="pg-muted pg-text-sm">The second field demonstrates an application-controlled error state.</p>
             <div class="pg-inline pg-gap-2">
@@ -430,15 +506,14 @@
         <section id="selection-lists" class="pg-panel pg-stack" aria-labelledby="selection-lists-heading">
           <header>
             <h4 id="selection-lists-heading">Selection lists</h4>
-            <p>Add <code>pg-selection-list</code> around native choices for full-width selectable rows
-              with hover and selected backgrounds. Radio buttons select one option and checkboxes
-              select multiple options. Both retain their native indicators.</p>
+            <p>Place each <code>&lt;label&gt;</code> directly inside <code>pg-selection-list</code>
+              for a full-width row. Use radio buttons for a single choice and checkboxes for multiple choices.</p>
           </header>
-          <div class="pg-grid pg-align-start" style="--pg-grid-min: 16rem">
+          <div class="pg-grid">
             <fieldset class="pg-stack pg-gap-2 pg-p-0 pg-border-0">
               <legend class="pg-p-0 pg-mb-2">Output format (single selection)</legend>
               <div class="pg-selection-list">
-                <label class="pg-choice">
+                <label>
                   <input type="radio" name="selection-format" value="xml" checked
                     aria-labelledby="selection-format-xml-label" aria-describedby="selection-format-xml-description">
                   <span class="pg-choice-content">
@@ -446,7 +521,7 @@
                     <span id="selection-format-xml-description" class="pg-choice-description">Structured markup</span>
                   </span>
                 </label>
-                <label class="pg-choice">
+                <label>
                   <input type="radio" name="selection-format" value="json" aria-labelledby="selection-format-json-label"
                     aria-describedby="selection-format-json-description">
                   <span class="pg-choice-content">
@@ -454,7 +529,7 @@
                     <span id="selection-format-json-description" class="pg-choice-description">Structured data</span>
                   </span>
                 </label>
-                <label class="pg-choice">
+                <label>
                   <input type="radio" name="selection-format" value="text" aria-labelledby="selection-format-text-label"
                     aria-describedby="selection-format-text-description">
                   <span class="pg-choice-content">
@@ -469,7 +544,7 @@
             <fieldset class="pg-stack pg-gap-2 pg-p-0 pg-border-0">
               <legend class="pg-p-0 pg-mb-2">Include in output (multiple selection)</legend>
               <div class="pg-selection-list">
-                <label class="pg-choice">
+                <label>
                   <input type="checkbox" name="selection-include" value="elements" checked
                     aria-labelledby="selection-include-elements-label"
                     aria-describedby="selection-include-elements-description">
@@ -479,7 +554,7 @@
                       each element.</span>
                   </span>
                 </label>
-                <label class="pg-choice">
+                <label>
                   <input type="checkbox" name="selection-include" value="attributes" checked
                     aria-labelledby="selection-include-attributes-label"
                     aria-describedby="selection-include-attributes-description">
@@ -489,9 +564,9 @@
                       names and values.</span>
                   </span>
                 </label>
-                <label class="pg-choice"><input type="checkbox" name="selection-include" value="comments">
+                <label><input type="checkbox" name="selection-include" value="comments">
                   Comments</label>
-                <label class="pg-choice"><input type="checkbox" name="selection-include" value="external" disabled>
+                <label><input type="checkbox" name="selection-include" value="external" disabled>
                   External entities</label>
               </div>
             </fieldset>
@@ -500,7 +575,7 @@
             For application-managed selection, use direct child buttons with <code>aria-pressed</code>.
           </p>
           <div class="pg-inline pg-gap-2">
-            <code>pg-selection-list</code><code>pg-choice</code><code>pg-choice-content</code>
+            <code>pg-selection-list</code><code>pg-choice-content</code>
             <code>pg-choice-description</code>
           </div>
         </section>
@@ -509,45 +584,51 @@
       <section class="pg-stack" aria-labelledby="actions-heading">
         <h3 id="actions-heading">Actions, disclosure and overlays</h3>
         <div class="pg-grid pg-align-stretch">
-          <section class="pg-panel pg-stack">
+          <section id="buttons" class="pg-panel pg-stack">
             <h4>Buttons and action links</h4>
-            <div class="pg-actions">
+            <div class="pg-inline pg-gap-3">
               <button type="button" popovertarget="demo-info">Primary</button>
               <button type="button" class="pg-secondary" popovertarget="demo-info">Secondary</button>
               <button type="button" class="pg-quiet" popovertarget="demo-info">Quiet</button>
               <button type="button" disabled>Disabled</button>
             </div>
-            <div class="pg-actions">
+            <div class="pg-inline pg-gap-3">
               <a class="pg-button" href="#layout">Action link</a>
               <a class="pg-button pg-secondary" href="#utilities">Secondary link</a>
             </div>
             <div class="pg-inline pg-gap-2">
               <code>pg-button</code><code>pg-secondary</code><code>pg-quiet</code>
             </div>
-            <p class="pg-muted pg-text-sm">The <a href="#theme-switch">theme switch</a> in the page header uses
+            <p class="pg-muted pg-text-sm">The <a href="#theme-switch">theme switch</a> uses
               <code>pg-theme-switch</code> and native radios.
+              Press <kbd>Tab</kbd> to focus the selected theme and use the arrow keys to change it.
             </p>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="disclosure" class="pg-panel pg-stack">
             <h4>Disclosure</h4>
-            <details>
-              <summary>Show additional information</summary>
-              <p>Native disclosure panels expand and collapse without JavaScript. Motion follows
-                your system preference.</p>
+            <p>Open each section in turn. Sharing a <code>name</code> lets the browser close the previous section.</p>
+            <details name="import-help">
+              <summary>Accepted files</summary>
+              <p>Choose an XML or JSON document encoded as UTF-8.</p>
+            </details>
+            <details name="import-help">
+              <summary>Validation</summary>
+              <p>Each book needs a title and a unique identifier.</p>
             </details>
           </section>
 
-          <section class="pg-panel pg-stack" aria-labelledby="overlays-heading">
+          <section id="overlays" class="pg-panel pg-stack" aria-labelledby="overlays-heading">
             <h4 id="overlays-heading">Dialogs and popovers</h4>
-            <div class="pg-actions">
+            <div class="pg-inline pg-gap-3">
               <button type="button" popovertarget="demo-info">Centered popover</button>
               <button type="button" class="pg-secondary" popovertarget="demo-settings">Anchored popover</button>
               <button type="button" class="pg-secondary" commandfor="demo-dialog" command="show-modal">Modal
                 dialog</button>
             </div>
-            <p>Popovers use native HTML controls. The anchored variant follows its invoker when
-              supported. The modal button requires native invoker command support.</p>
+            <p>The anchored popover opens beside its button when there is room. It opens in the center on
+              small screens or when anchor positioning is unavailable. The modal button requires native invoker
+              commands.</p>
             <code>pg-popover-anchor</code>
 
             <div id="demo-info" popover class="pg-stack" role="group" aria-labelledby="demo-info-heading">
@@ -570,13 +651,56 @@
               <form method="dialog" class="pg-stack">
                 <h5 id="demo-dialog-heading">Native dialog</h5>
                 <p>A modal overlay with a native backdrop and keyboard dismissal.</p>
-                <div class="pg-actions">
+                <div class="pg-inline pg-gap-3">
                   <button type="submit" value="close">Close</button>
                 </div>
               </form>
             </dialog>
           </section>
         </div>
+
+        <section id="menus" class="pg-panel pg-stack" aria-labelledby="menus-heading">
+          <h4 id="menus-heading">Menus and submenus</h4>
+          <p>Open <strong>Download</strong>, then hover over <strong>Project files</strong> to see the readme
+            and license. You can also click, tap or press <kbd>Enter</kbd> to open the submenu.</p>
+          <div class="pg-inline pg-gap-3">
+            <button type="button" class="pg-menu-trigger" popovertarget="download-menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"></path>
+              </svg>
+              Download
+            </button>
+            <div id="download-menu" class="pg-menu" popover focusgroup="menu nomemory" role="group"
+              aria-label="Downloads">
+              <a href="playground.css" download autofocus>Readable CSS</a>
+              <a href="playground.min.css" download>Minified CSS</a>
+              <a role="link" aria-disabled="true">Source map</a>
+              <hr>
+              <div class="pg-submenu">
+                <button type="button" class="pg-menu-trigger" popovertarget="project-menu" popovertargetaction="show"
+                  interestfor="project-menu">Project files</button>
+                <div id="project-menu" class="pg-menu" popover focusgroup="menu nomemory" role="group"
+                  aria-label="Project files">
+                  <a href="README.md" download autofocus>Readme</a>
+                  <a href="LICENSE" download>License</a>
+                  <button type="button" disabled>Offline docs</button>
+                  <hr>
+                  <button type="button" popovertarget="project-menu" popovertargetaction="hide">Back</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="pg-muted pg-text-sm">Use <kbd>↑</kbd> and <kbd>↓</kbd> or <kbd>Tab</kbd> and
+            <kbd>Shift</kbd> + <kbd>Tab</kbd> to move between available items. A barred circle marks
+            unavailable items. Press <kbd>Esc</kbd> to dismiss a menu or choose <strong>Back</strong>
+            to return from an open submenu.
+          </p>
+          <div class="pg-inline pg-gap-2">
+            <code>pg-menu</code><code>pg-menu-trigger</code><code>pg-submenu</code>
+            <code>interestfor</code><code>focusgroup</code>
+          </div>
+        </section>
       </section>
 
       <section class="pg-stack" aria-labelledby="data-heading">
@@ -586,9 +710,9 @@
             <h4 id="media-heading">Media and content previews</h4>
             <p>Center arbitrary output in a preview area, fit media to a frame, or show an empty state.</p>
           </header>
-          <div class="pg-grid pg-gap-3" style="--pg-grid-min: 9rem; --pg-preview-media-ratio: 2 / 1">
-            <figure class="pg-stack pg-gap-1 pg-mx-0 pg-w-full" style="max-inline-size: 14rem">
-              <div class="pg-preview" style="min-block-size: 0; aspect-ratio: var(--pg-preview-media-ratio)">
+          <div class="pg-grid-compact pg-align-stretch pg-gap-3">
+            <figure class="pg-stack pg-gap-1 pg-mx-0">
+              <div class="pg-preview pg-grow pg-text-break">
                 <strong>Preview area</strong>
               </div>
               <figcaption class="pg-stack pg-gap-1">
@@ -596,7 +720,7 @@
                 <code class="pg-self-start">pg-preview</code>
               </figcaption>
             </figure>
-            <figure class="pg-stack pg-gap-1 pg-mx-0 pg-w-full" style="max-inline-size: 14rem">
+            <figure class="pg-stack pg-gap-1 pg-mx-0">
               <div class="pg-preview-media pg-checkerboard">
                 <svg viewBox="0 0 300 120" role="img" aria-label="Three overlapping translucent circles">
                   <g id="circles" fill-opacity="0.72">
@@ -611,7 +735,7 @@
                 <code class="pg-self-start">pg-checkerboard</code>
               </figcaption>
             </figure>
-            <figure class="pg-stack pg-gap-1 pg-mx-0 pg-w-full" style="max-inline-size: 14rem">
+            <figure class="pg-stack pg-gap-1 pg-mx-0">
               <div class="pg-preview-media">
                 <svg viewBox="0 0 300 120" role="img" aria-label="Three overlapping translucent circles">
                   <use href="#circles" />
@@ -622,58 +746,128 @@
                 <code class="pg-self-start">pg-preview-media</code>
               </figcaption>
             </figure>
-            <figure class="pg-stack pg-gap-1 pg-mx-0 pg-w-full" style="max-inline-size: 14rem">
+            <figure class="pg-stack pg-gap-1 pg-mx-0">
               <div class="pg-preview-media">
-                <span class="pg-preview-placeholder pg-muted pg-p-2 pg-text-sm">No image selected</span>
+                <p>No image selected</p>
               </div>
               <figcaption class="pg-stack pg-gap-1">
                 <strong>Empty state</strong>
-                <code class="pg-self-start">pg-preview-placeholder</code>
+                <code class="pg-self-start">.pg-preview-media &gt; p</code>
               </figcaption>
             </figure>
           </div>
-          <p class="pg-muted pg-text-sm">Adjust the frame aspect ratio with <code>--pg-preview-media-ratio</code>.</p>
+          <p class="pg-muted pg-text-sm">Set the aspect ratio with <code>--pg-preview-media-ratio</code>.
+            For an empty state, put a paragraph inside the frame. Add <code>hidden</code> to the paragraph
+            when the media is ready.</p>
         </section>
 
-        <section class="pg-panel pg-stack" aria-labelledby="tables-heading">
+        <section id="description-lists" class="pg-panel pg-stack pg-query-container"
+          aria-labelledby="description-lists-heading">
+          <header>
+            <h4 id="description-lists-heading">Description lists</h4>
+            <p>Add <code>pg-description-list</code> to a <code>&lt;dl&gt;</code> for aligned terms and values.
+              When the list is narrower than 24rem, each value moves below its term.</p>
+          </header>
+          <div class="pg-grid pg-cols-2 pg-stack-narrow">
+            <section class="pg-stack pg-gap-2">
+              <h5>Default</h5>
+              <dl class="pg-description-list">
+                <dt>File name</dt>
+                <dd>library-catalogue.xml</dd>
+                <dt>Encoding</dt>
+                <dd>UTF-8</dd>
+                <dt>File size</dt>
+                <dd>128 KB</dd>
+              </dl>
+            </section>
+            <section class="pg-stack pg-gap-2">
+              <h5>Bordered</h5>
+              <dl class="pg-description-list pg-description-list-bordered">
+                <dt>File name</dt>
+                <dd>reading-room.webp</dd>
+                <dt>Dimensions</dt>
+                <dd>1,920 × 1,080 px</dd>
+                <dt>Color profile</dt>
+                <dd>sRGB</dd>
+              </dl>
+            </section>
+            <section class="pg-stack pg-gap-2">
+              <h5>Compact</h5>
+              <dl class="pg-description-list pg-description-list-compact">
+                <div>
+                  <dt>File name</dt>
+                  <dd>audio-guide.ogg</dd>
+                </div>
+                <div>
+                  <dt>Duration</dt>
+                  <dd>3 min 42 s</dd>
+                </div>
+                <div>
+                  <dt>Sample rate</dt>
+                  <dd>48 kHz</dd>
+                </div>
+              </dl>
+            </section>
+            <section class="pg-stack pg-gap-2">
+              <h5>Compact and bordered</h5>
+              <dl class="pg-description-list pg-description-list-compact pg-description-list-bordered">
+                <div>
+                  <dt>File name</dt>
+                  <dd>library-tour.mp4</dd>
+                </div>
+                <div>
+                  <dt>Duration</dt>
+                  <dd>5 min 18 s</dd>
+                </div>
+                <div>
+                  <dt>Frame rate</dt>
+                  <dd>25 fps</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+          <p class="pg-muted pg-text-sm">Use <code>pg-description-list-bordered</code> for row separators and
+            <code>pg-description-list-compact</code> for tighter spacing. You can combine both classes.
+          </p>
+        </section>
+
+        <section id="tables" class="pg-panel pg-stack" aria-labelledby="tables-heading">
           <header>
             <h4 id="tables-heading">Tables and radio-based tabs</h4>
             <p>Switch between the table and its JSON and XML views using native radios.
-              Use a unique radio name and matching IDs for each tab group.
+              Give each group a unique radio name. The table header stays in view as you scroll down the table.
               Code blocks grow up to <code>--pg-code-output-max-size</code>, then scroll.</p>
           </header>
           <div class="pg-tabs" role="group" aria-label="Example output views">
             <input type="radio" name="output-view" id="view-table" aria-controls="panel-table" checked>
             <label for="view-table">Table</label>
-            <section class="pg-tab-panel pg-stack" id="panel-table" aria-label="Example table">
-              <div class="pg-scroll" tabindex="0" role="region" aria-label="Element table">
-                <table class="pg-table-striped pg-table-compact pg-table-bordered">
-                  <thead>
-                    <tr>
-                      <th scope="col">Name</th>
-                      <th scope="col">Type</th>
-                      <th scope="col" class="pg-numeric">Count</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">library</th>
-                      <td>Element</td>
-                      <td class="pg-numeric">1</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">book</th>
-                      <td>Element</td>
-                      <td class="pg-numeric">2</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">id</th>
-                      <td>Attribute</td>
-                      <td class="pg-numeric">2</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+            <section class="pg-tab-panel pg-stack" id="panel-table" aria-label="Element table">
+              <table class="pg-table-striped pg-table-compact pg-table-bordered pg-table-wrap pg-table-sticky-head">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" class="pg-numeric">Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">library</th>
+                    <td>Element</td>
+                    <td class="pg-numeric">1</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">book</th>
+                    <td>Element</td>
+                    <td class="pg-numeric">2</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">id</th>
+                    <td>Attribute</td>
+                    <td class="pg-numeric">2</td>
+                  </tr>
+                </tbody>
+              </table>
             </section>
             <input type="radio" name="output-view" id="view-json" aria-controls="panel-json">
             <label for="view-json">JSON</label>
@@ -682,7 +876,7 @@
   "library": {
     "book": [
       { "id": "1", "title": "The Art of XML" },
-      { "id": "2", "title": "Modern Web Tools" }
+      { "id": "2", "title": "Modern Web Standards" }
     ]
   }
 }</code></pre>
@@ -693,17 +887,18 @@
             <section class="pg-tab-panel" id="panel-xml" aria-label="XML example">
               <pre class="pg-code-output-auto" tabindex="0" role="group" aria-label="XML output"><code>&lt;library&gt;
   &lt;book id="1"&gt;The Art of XML&lt;/book&gt;
-  &lt;book id="2"&gt;Modern Web Tools&lt;/book&gt;
+  &lt;book id="2"&gt;Modern Web Standards&lt;/book&gt;
 &lt;/library&gt;</code></pre>
             </section>
           </div>
           <div class="pg-inline pg-gap-2">
             <code>pg-tabs</code><code>pg-tab-panel</code><code>pg-table-striped</code>
-            <code>pg-table-compact</code><code>pg-table-bordered</code><code>pg-numeric</code>
-            <code>pg-code-output-auto</code>
+            <code>pg-table-compact</code><code>pg-table-bordered</code><code>pg-table-wrap</code><code>pg-numeric</code>
+            <code>pg-table-sticky-head</code><code>pg-code-output-auto</code>
           </div>
         </section>
       </section>
+      <a class="pg-self-start pg-text-sm" href="#contents">Back to contents</a>
     </section>
 
     <!-- Layout: composable responsive containers rather than fixed viewport breakpoints. -->
@@ -717,10 +912,10 @@
       <section class="pg-stack" aria-labelledby="container-layouts-heading">
         <h3 id="container-layouts-heading">Page and content containers</h3>
         <div class="pg-grid pg-align-stretch">
-          <section class="pg-panel pg-stack">
+          <section id="container" class="pg-panel pg-stack">
             <h4>Container</h4>
             <div class="pg-surface-muted pg-p-2">
-              <div class="pg-container pg-surface pg-border pg-py-3" style="--pg-page-width: 13rem">
+              <div class="pg-container pg-surface pg-border pg-py-3 pg-text-center pg-text-break">
                 Centered content
               </div>
             </div>
@@ -729,18 +924,18 @@
             <code>pg-container</code>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="center" class="pg-panel pg-stack">
             <h4>Center</h4>
-            <div class="pg-center pg-surface-muted pg-p-3" style="min-block-size: 7rem">
+            <div class="pg-center pg-grow pg-surface-muted pg-px-3 pg-py-6 pg-text-center pg-text-break">
               <strong>Centered content</strong>
             </div>
             <code>pg-center</code>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="scroll" class="pg-panel pg-stack">
             <h4>Scroll container</h4>
-            <div class="pg-scroll pg-border pg-rounded" tabindex="0" role="region" aria-label="Wide content">
-              <table>
+            <div class="pg-scroll pg-border pg-rounded" tabindex="0" role="region" aria-label="Document properties">
+              <table class="pg-table-hover">
                 <thead>
                   <tr>
                     <th scope="col">Property</th>
@@ -756,11 +951,22 @@
                     <th scope="row">Content type</th>
                     <td>application/xml</td>
                   </tr>
+                  <tr>
+                    <th scope="row">Encoding</th>
+                    <td>UTF-8</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Language</th>
+                    <td>English</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
-            <p class="pg-muted pg-text-sm">Wide content remains reachable without widening the surrounding page.</p>
-            <code>pg-scroll</code>
+            <p class="pg-muted pg-text-sm">Wide tables scroll horizontally inside the panel. Focus the table area and
+              use the arrow keys to scroll.</p>
+            <div class="pg-inline pg-gap-2">
+              <code>pg-scroll</code><code>pg-table-hover</code>
+            </div>
           </section>
         </div>
       </section>
@@ -768,7 +974,7 @@
       <section class="pg-stack" aria-labelledby="flex-layouts-heading">
         <h3 id="flex-layouts-heading">Flex layouts</h3>
         <div class="pg-grid pg-align-stretch">
-          <section class="pg-panel pg-stack">
+          <section id="stack" class="pg-panel pg-stack">
             <h4>Stack</h4>
             <div class="pg-stack pg-gap-2">
               <div class="pg-surface-muted pg-p-3">Source</div>
@@ -778,7 +984,7 @@
             <code>pg-stack</code>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="inline" class="pg-panel pg-stack">
             <h4>Inline</h4>
             <div class="pg-inline pg-gap-2">
               <div class="pg-surface-muted pg-p-3">XML</div>
@@ -790,18 +996,18 @@
             <code>pg-inline</code>
           </section>
 
-          <section class="pg-panel pg-stack">
-            <h4>Toolbar and actions</h4>
-            <div class="pg-toolbar pg-surface-muted pg-p-3">
+          <section id="actions" class="pg-panel pg-stack">
+            <h4>Action groups</h4>
+            <div class="pg-inline pg-gap-3 pg-justify-between pg-surface-muted pg-p-3">
               <strong>12 results</strong>
               <button type="button" class="pg-secondary" popovertarget="demo-settings">Options</button>
             </div>
-            <div class="pg-actions">
+            <div class="pg-inline pg-gap-3">
               <button type="button" popovertarget="demo-info">Inspect</button>
               <button type="button" class="pg-secondary" popovertarget="demo-info">Details</button>
             </div>
             <div class="pg-inline pg-gap-2">
-              <code>pg-toolbar</code><code>pg-actions</code>
+              <code>pg-inline</code><code>pg-gap-3</code><code>pg-justify-between</code>
             </div>
           </section>
         </div>
@@ -809,22 +1015,37 @@
 
       <section class="pg-stack" aria-labelledby="adaptive-layouts-heading">
         <h3 id="adaptive-layouts-heading">Responsive grids and panes</h3>
-        <div class="pg-grid pg-align-stretch" style="--pg-grid-min: 25rem">
-          <section class="pg-panel pg-stack">
+        <div class="pg-stack">
+          <section id="grid" class="pg-panel pg-stack">
             <h4>Intrinsic grid</h4>
-            <div class="pg-grid pg-gap-2" style="--pg-grid-min: 6rem">
+            <div class="pg-grid pg-gap-2">
               <div class="pg-surface-muted pg-p-3 pg-text-center">One</div>
               <div class="pg-surface-muted pg-p-3 pg-text-center">Two</div>
               <div class="pg-surface-muted pg-p-3 pg-text-center">Three</div>
-              <div class="pg-surface-muted pg-p-3 pg-text-center">Four</div>
             </div>
-            <p class="pg-muted pg-text-sm">Column count follows the available container width.</p>
-            <code>pg-grid</code>
+            <p class="pg-muted pg-text-sm">Both grids adapt their column count to the available width.</p>
+            <dl class="pg-stat-grid">
+              <div>
+                <dt>Files</dt>
+                <dd>12</dd>
+              </div>
+              <div>
+                <dt>Total size</dt>
+                <dd>3.2 MB</dd>
+              </div>
+              <div>
+                <dt>Duration</dt>
+                <dd>48 ms</dd>
+              </div>
+            </dl>
+            <div class="pg-inline pg-gap-2">
+              <code>pg-grid</code><code>pg-stat-grid</code>
+            </div>
           </section>
 
-          <section class="pg-panel pg-stack">
-            <h4>Form grid and field</h4>
-            <div class="pg-form-grid pg-gap-2">
+          <section id="grid-compact" class="pg-panel pg-stack">
+            <h4>Compact grid</h4>
+            <div class="pg-grid-compact pg-gap-2">
               <div class="pg-field">
                 <label for="layout-name">Name</label>
                 <input id="layout-name" type="text" placeholder="Library">
@@ -834,95 +1055,51 @@
                 <input id="layout-limit" type="number" value="100" min="1">
               </div>
             </div>
-            <p class="pg-muted pg-text-sm">Related form fields adapt to the available width.</p>
+            <p class="pg-muted pg-text-sm">Compact grids fit more fields, cards or previews in a row.
+              The preferred column width is <code>12rem</code> by default. Adjust it with
+              <code>--pg-grid-compact-min</code>.
+            </p>
             <div class="pg-inline pg-gap-2">
-              <code>pg-form-grid</code><code>pg-field</code>
+              <code>pg-grid-compact</code><code>pg-field</code>
             </div>
           </section>
 
-          <section class="pg-panel pg-stack">
-            <h4>Split</h4>
-            <div class="pg-split pg-gap-2" style="--pg-split-min: 7rem">
+          <section id="grid-equal" class="pg-panel pg-stack">
+            <h4>Equal columns</h4>
+            <div class="pg-grid pg-gap-2">
               <div class="pg-surface-muted pg-p-3">Input</div>
               <div class="pg-surface-muted pg-p-3">Output</div>
             </div>
-            <p class="pg-muted pg-text-sm">Two sections share the space and stack on narrower containers.</p>
-            <code>pg-split</code>
+            <p class="pg-muted pg-text-sm">The panes share the available width equally. They stack when
+              two columns of <code>19rem</code> and the gap no longer fit.</p>
+            <code>pg-grid</code>
           </section>
 
-          <section class="pg-panel pg-stack">
-            <h4>Master–detail</h4>
-            <div class="pg-master-detail pg-gap-2"
-              style="--pg-master-detail-master-min: 7rem; --pg-master-detail-detail-min: 12rem">
-              <div class="pg-surface-muted pg-p-3">Items</div>
-              <div class="pg-surface-muted pg-p-3">Selected item details</div>
+          <section id="grid-panes" class="pg-panel pg-stack pg-query-container">
+            <h4>Unequal columns</h4>
+            <div class="pg-grid pg-cols-3 pg-stack-narrow pg-gap-2 pg-text-break">
+              <div class="pg-surface-muted pg-p-3">Navigation</div>
+              <div class="pg-col-span-2 pg-surface-muted pg-p-3">Content</div>
             </div>
-            <p class="pg-muted pg-text-sm">The detail pane gets more space. Both panes wrap when their
-              preferred widths no longer fit.</p>
-            <code>pg-master-detail</code>
+            <p class="pg-muted pg-text-sm">Content spans two of the three columns with
+              <code>pg-cols-3</code> and <code>pg-col-span-2</code>.
+            </p>
+            <div class="pg-grid pg-cols-4 pg-stack-narrow pg-gap-2 pg-text-break">
+              <div class="pg-surface-muted pg-p-3">Files</div>
+              <div class="pg-col-span-3 pg-surface-muted pg-p-3">Preview</div>
+            </div>
+            <p class="pg-muted pg-text-sm">Preview spans three of the four columns with
+              <code>pg-cols-4</code> and <code>pg-col-span-3</code>.
+            </p>
+            <p>Below <code>24rem</code> of available panel width, both grids stack.
+              Resize the window to see the column spans change.</p>
+            <div class="pg-inline pg-gap-2">
+              <code>pg-query-container</code><code>pg-grid</code><code>pg-stack-narrow</code>
+            </div>
           </section>
         </div>
       </section>
-
-      <section class="pg-stack" aria-labelledby="composition-heading">
-        <header>
-          <h3 id="composition-heading">Compose a playground</h3>
-          <p>Edit the XML or drag the editor's resize handle. The event log and statistics show
-            the original sample and stay fixed while you edit.</p>
-        </header>
-        <div class="pg-split pg-align-stretch" style="--pg-code-block-size: 13rem">
-          <form class="pg-panel pg-stack">
-            <div class="pg-field">
-              <h4 class="pg-text-sm"><label for="source">XML source</label></h4>
-              <textarea id="source" class="pg-code-editor" rows="7" spellcheck="false" autocapitalize="off"
-                aria-describedby="source-help">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
-&lt;library&gt;
-  &lt;book id="1"&gt;The Art of XML&lt;/book&gt;
-  &lt;book id="2"&gt;Modern Web Tools&lt;/book&gt;
-&lt;/library&gt;</textarea>
-              <small id="source-help" class="pg-field-help">Long lines scroll horizontally to preserve the source
-                layout.</small>
-            </div>
-            <div class="pg-actions">
-              <button type="reset" class="pg-secondary">Reset sample</button>
-              <a href="#tables-heading">Compare output formats</a>
-            </div>
-          </form>
-          <section class="pg-panel pg-stack" aria-labelledby="result-heading">
-            <div class="pg-field">
-              <h4 id="result-heading" class="pg-text-sm">Sample event log</h4>
-              <pre class="pg-code-output" tabindex="0" role="group" aria-labelledby="result-heading"><samp>Start document
-Start element  library
-  Start element  book (id="1")
-    Text         The Art of XML
-  End element    book
-  Start element  book (id="2")
-    Text         Modern Web Tools
-  End element    book
-End element    library
-End document</samp></pre>
-            </div>
-            <dl class="pg-stat-grid">
-              <div>
-                <dt>Elements</dt>
-                <dd>3</dd>
-              </div>
-              <div>
-                <dt>Attributes</dt>
-                <dd>2</dd>
-              </div>
-              <div>
-                <dt>Encoding</dt>
-                <dd>UTF-8</dd>
-              </div>
-            </dl>
-          </section>
-        </div>
-        <p class="pg-muted pg-text-sm"><code>pg-code-editor</code> and <code>pg-code-output</code> share an initial
-          height
-          set by <code>--pg-code-block-size</code>. The <code>pg-stat-grid</code> below the log fits as many
-          columns as the available width allows.</p>
-      </section>
+      <a class="pg-self-start pg-text-sm" href="#contents">Back to contents</a>
     </section>
 
     <!-- Utilities: explicit, composable overrides for existing layouts and elements. -->
@@ -936,13 +1113,13 @@ End document</samp></pre>
       <section class="pg-stack" aria-labelledby="layout-utilities-heading">
         <h3 id="layout-utilities-heading">Layout and alignment</h3>
         <div class="pg-grid pg-align-stretch">
-          <section class="pg-panel pg-stack">
+          <section id="flex-utilities" class="pg-panel pg-stack">
             <h4>Flex and alignment</h4>
             <div class="pg-flex pg-wrap pg-align-center pg-gap-2 pg-surface-muted pg-p-3">
               <span class="pg-grow pg-min-w-0 pg-bold">12 results</span>
               <button type="button" class="pg-secondary pg-shrink-0" popovertarget="demo-settings">Options</button>
             </div>
-            <div class="pg-flex pg-justify-center pg-gap-2">
+            <div class="pg-flex pg-wrap pg-justify-center pg-gap-2">
               <span class="pg-badge">A</span><span class="pg-badge">B</span><span class="pg-badge">C</span>
             </div>
             <div class="pg-flex pg-justify-between pg-gap-2">
@@ -952,7 +1129,13 @@ End document</samp></pre>
               <code>pg-flex</code><code>pg-wrap</code><code>pg-align-center</code>
               <code>pg-grow</code><code>pg-justify-between</code>
             </div>
-            <p class="pg-muted pg-text-sm">Each item can override its alignment within a stack.</p>
+            <div class="pg-inline pg-align-baseline pg-gap-2">
+              <strong class="pg-text-lg pg-grow-0">12</strong>
+              <span class="pg-text-sm pg-shrink">records</span>
+              <span class="pg-self-baseline pg-muted pg-text-nowrap">in 48 ms</span>
+            </div>
+            <p class="pg-muted pg-text-sm">Use <code>pg-align-baseline</code> for a row of mixed text sizes.
+              Override individual positions with a self-alignment utility.</p>
             <div class="pg-stack pg-gap-2">
               <code class="pg-self-start">pg-self-start</code>
               <code class="pg-self-center">pg-self-center</code>
@@ -961,27 +1144,29 @@ End document</samp></pre>
             </div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="grid-utilities" class="pg-panel pg-stack">
             <h4>Grid columns and spans</h4>
-            <div class="pg-grid pg-cols-3 pg-gap-2">
+            <div class="pg-grid pg-cols-3 pg-gap-2 pg-text-break">
               <div class="pg-col-span-2 pg-surface-muted pg-p-3 pg-text-center">Span 2</div>
-              <div class="pg-surface-muted pg-p-3 pg-text-center">1</div>
+              <div class="pg-surface-muted pg-py-3 pg-px-1 pg-text-center">1</div>
               <div class="pg-col-span-full pg-surface-muted pg-p-3 pg-text-center">Full row</div>
             </div>
-            <p class="pg-muted pg-text-sm">Explicit track counts override the intrinsic grid behavior.</p>
+            <p class="pg-muted pg-text-sm">Use numbered spans with explicit column counts. In an auto-fit grid,
+              a span larger than the available columns adds extra tracks. Use <code>pg-col-span-full</code>
+              for a responsive full row.</p>
             <div class="pg-inline pg-gap-2">
               <code>pg-cols-3</code><code>pg-col-span-2</code><code>pg-col-span-full</code>
             </div>
           </section>
 
-          <section class="pg-panel pg-stack pg-query-container">
+          <section id="container-queries" class="pg-panel pg-stack pg-query-container">
             <h4>Container queries</h4>
-            <div class="pg-toolbar pg-stack-narrow pg-surface-muted pg-p-3">
+            <div class="pg-inline pg-gap-3 pg-justify-between pg-stack-narrow pg-surface-muted pg-p-3">
               <span class="pg-bold">12 results</span>
               <button type="button" class="pg-secondary" popovertarget="demo-settings">Settings</button>
             </div>
-            <p class="pg-muted pg-text-sm">Resize the window: the toolbar stacks below 24rem of panel width
-              where container queries are supported.</p>
+            <p class="pg-muted pg-text-sm">Below 24rem of panel width, the action row becomes a column.
+              The same helper stacks <a href="#grid-panes">grids with column spans</a>.</p>
             <div class="pg-inline pg-gap-2">
               <code>pg-query-container</code><code>pg-stack-narrow</code>
             </div>
@@ -992,13 +1177,12 @@ End document</samp></pre>
       <section class="pg-stack" aria-labelledby="spacing-utilities-heading">
         <h3 id="spacing-utilities-heading">Sizing and spacing</h3>
         <div class="pg-grid pg-align-stretch">
-          <section class="pg-panel pg-stack">
+          <section id="sizing" class="pg-panel pg-stack">
             <h4>Sizing and overflow</h4>
             <div class="pg-surface-muted pg-p-2">
               <div class="pg-w-full pg-surface pg-border pg-p-2">Full inline size</div>
             </div>
-            <pre class="pg-overflow-auto pg-scroll-stable" style="max-block-size: 6rem" tabindex="0" role="group"
-              aria-label="Output log"><samp>Document loaded
+            <pre class="pg-code-output-auto pg-scroll-stable" tabindex="0" role="group" aria-label="Output log"><samp>Document loaded
 Checking structure
 Root: library
 Elements: 3
@@ -1006,11 +1190,11 @@ Attributes: 2
 Validation complete</samp></pre>
             <p class="pg-muted pg-text-sm">A stable scrollbar gutter helps prevent layout shifts.</p>
             <div class="pg-inline pg-gap-2">
-              <code>pg-w-full</code><code>pg-scroll-stable</code><code>pg-overflow-auto</code>
+              <code>pg-w-full</code><code>pg-scroll-stable</code><code>pg-code-output-auto</code>
             </div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="spacing" class="pg-panel pg-stack">
             <h4>Spacing</h4>
             <div class="pg-surface-muted pg-p-2">
               <div class="pg-surface pg-p-1 pg-mb-2"><code>pg-p-1</code></div>
@@ -1033,7 +1217,7 @@ Validation complete</samp></pre>
       <section class="pg-stack" aria-labelledby="text-utilities-heading">
         <h3 id="text-utilities-heading">Typography and text wrapping</h3>
         <div class="pg-grid pg-align-stretch">
-          <section class="pg-panel pg-stack">
+          <section id="text-styles" class="pg-panel pg-stack">
             <h4>Typography utilities</h4>
             <div>
               <p class="pg-text-sm">Small text</p>
@@ -1050,7 +1234,7 @@ Validation complete</samp></pre>
             </div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="text-alignment" class="pg-panel pg-stack">
             <h4>Text alignment</h4>
             <div class="pg-surface-muted pg-p-2 pg-text-start">Start</div>
             <div class="pg-surface-muted pg-p-2 pg-text-center">Center</div>
@@ -1058,18 +1242,24 @@ Validation complete</samp></pre>
             <div class="pg-inline pg-gap-2">
               <code>pg-text-start</code><code>pg-text-center</code><code>pg-text-end</code>
             </div>
+            <p class="pg-muted pg-text-sm">Compare <code>pg-truncate</code> with <code>pg-text-break</code>
+              on the same filename.</p>
+            <div class="pg-truncate pg-mono pg-surface-muted pg-p-2">State-of-the-art_technologies_2026_11_26_Berlin.xml
+            </div>
+            <div class="pg-text-break pg-mono pg-surface-muted pg-p-2">
+              State-of-the-art_technologies_2026_11_26_Berlin.xml</div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="whitespace" class="pg-panel pg-stack">
             <h4>Whitespace and wrapping</h4>
             <div class="pg-stack pg-gap-2">
               <p><code>pg-text-pre</code> keeps each line intact.</p>
               <pre class="pg-text-pre" tabindex="0" role="group" aria-label="Unwrapped XML"><code>&lt;library&gt;
-  &lt;book id="2" lang="en"&gt;Modern Web Tools&lt;/book&gt;
+  &lt;book id="2" lang="en"&gt;Modern Web Standards&lt;/book&gt;
 &lt;/library&gt;</code></pre>
               <p><code>pg-text-pre-wrap</code> allows breaks.</p>
               <pre class="pg-text-pre-wrap"><code>&lt;library&gt;
-  &lt;book id="2" lang="en"&gt;Modern Web Tools&lt;/book&gt;
+  &lt;book id="2" lang="en"&gt;Modern Web Standards&lt;/book&gt;
 &lt;/library&gt;</code></pre>
             </div>
           </section>
@@ -1079,9 +1269,9 @@ Validation complete</samp></pre>
       <section class="pg-stack" aria-labelledby="surface-utilities-heading">
         <h3 id="surface-utilities-heading">Surfaces and visibility</h3>
         <div class="pg-grid pg-align-stretch">
-          <section class="pg-panel pg-stack">
+          <section id="surfaces" class="pg-panel pg-stack">
             <h4>Surfaces and borders</h4>
-            <div class="pg-grid pg-cols-2 pg-gap-2">
+            <div class="pg-grid-compact pg-gap-2 pg-text-break">
               <div class="pg-surface pg-border pg-rounded pg-p-3 pg-text-center">Rounded</div>
               <div class="pg-surface-muted pg-border pg-rounded-0 pg-p-3 pg-text-center">Square</div>
               <div class="pg-surface-muted pg-border pg-p-3 pg-text-center pg-border-0">No border</div>
@@ -1093,21 +1283,22 @@ Validation complete</samp></pre>
             </div>
           </section>
 
-          <section class="pg-panel pg-stack">
+          <section id="visibility" class="pg-panel pg-stack">
             <h4>Visibility</h4>
             <div class="pg-inline pg-gap-2">
               <span class="pg-badge">Visible item</span>
-              <span class="pg-badge pg-hidden">Hidden item</span>
+              <span class="pg-badge" hidden>Hidden item</span>
             </div>
             <button type="button" class="pg-secondary" popovertarget="demo-info">
               Details<span class="pg-visually-hidden"> about the visibility example</span>
             </button>
-            <p><code>pg-hidden</code> hides content completely.
+            <p>The <code>hidden</code> attribute hides an element from everyone.
               <code>pg-visually-hidden</code> keeps supplementary text available to assistive technology.
             </p>
           </section>
         </div>
       </section>
+      <a class="pg-self-start pg-text-sm" href="#contents">Back to contents</a>
     </section>
   </main>
 

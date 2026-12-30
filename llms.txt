@@ -1,58 +1,60 @@
 # Playground.css
 
-> Playground.css is a lightweight, open-source, dependency-free CSS foundation for developer playgrounds and standalone web tools. It styles semantic HTML with native browser capabilities, without requiring JavaScript, a framework, external fonts or a build step.
+> Playground.css 0.0.5 is an MIT-licensed stylesheet for standalone developer tools and playgrounds. It styles semantic HTML and requires no JavaScript, framework, external fonts or build step.
 
-The stylesheet is distributed under the MIT license. It is intended for standalone pages, not as an isolated widget stylesheet to mix into an existing design system.
+Load one stylesheet in the document head. Use `playground.css` for the commented source or `playground.min.css` for the same styles in compact form. Base styles apply to the whole page. Classes start with `pg-` and custom properties with `--pg-`.
 
-The CSS architecture has four cascade layers, in this order: `playground.foundation`, `playground.components`, `playground.layout` and `playground.utilities`. Public CSS classes and custom properties use the `pg-` and `--pg-` prefixes, respectively.
+## Themes and customization
 
-Important usage notes:
+- The cascade layers are `playground.foundation`, `playground.components`, `playground.layout` and `playground.utilities`, in that order. Use unlayered styles for normal application overrides. Preserve the visibility rules for hidden elements, closed overlays and inactive tab panels.
+- The system theme is the default. Set `data-theme="light"`, `data-theme="dark"` or `data-theme="auto"` on the root or a subtree to choose its color scheme.
+- For a user-controlled theme, leave `data-theme` off the root. Use one `pg-theme-switch` per document. Nest each radio directly in its label, give the group a shared name and use values `auto`, `light` and `dark`. Check one radio initially.
+- Set corner radii with `--pg-control-radius` for controls (0.4rem), `--pg-radius` for panels (0.65rem) and `--pg-badge-radius` for badges (0.75rem).
+- Optional overrides resolve where they are used. Read them as `var(--pg-link, var(--pg-text))`, `var(--pg-invalid, var(--pg-error))` and `var(--pg-space, var(--pg-space-4))`.
 
-- Start with semantic HTML and add classes only where needed.
-- Later cascade layers override earlier layers for normal declarations. Unlayered application styles take precedence over normal layered declarations. Use custom properties rather than replacing component styles when possible.
-- Customize colors, typography, spacing and dimensions with CSS custom properties.
-- The system color scheme is the default. Use `data-theme="light"`, `data-theme="dark"` or `data-theme="auto"` on the root or a subtree. Leave the root attribute unset when using the CSS-only `pg-theme-switch`. Its radio inputs must be nested in their labels.
-- Native controls, dialogs and popovers retain their browser behavior. Application-specific logic is the caller's responsibility.
-- Newer capabilities, including anchored popovers, content-sized textareas, customizable selects, container queries and transitions, use progressive enhancement.
-- Use `pg-choice` on labels with native radios or checkboxes. Optional title and description use `pg-choice-content` and `pg-choice-description`. Wrap related choices in a fieldset and legend; add `pg-selection-list` for full-width rows with selected background and hover feedback. Native indicators remain visible. Direct child buttons with `aria-pressed` support application-managed selection.
-- Native checkbox and radio focus outlines use `:focus-visible`, following browser keyboard-focus heuristics without an extra ring after pointer selection. The radio-based theme switch and tabs use visible label focus styling because their native inputs are visually hidden.
-- Radio-based tabs require adjacent radio, label and panel siblings, matching input IDs and labels, and a distinct radio name per instance. They are not a scripted ARIA tab widget. Use one theme switch per document.
-- The `pg-muted` and `pg-mono` utilities change only color and font family, respectively. Combine with `pg-text-sm` or another explicit size as needed.
-- The modern CSS baseline includes cascade layers, logical properties, `light-dark()`, `color-mix()` and `:has()`. Native popovers and declarative dialog commands depend on browser HTML support.
-- Consult the readable stylesheet for authoritative class names, token definitions and cascade behavior.
+## Controls and focus
 
-## Documentation
+- Use `pg-choice` on standalone checkbox and radio labels. Inside `pg-selection-list`, put labels directly in the list. Group related choices in a fieldset with a legend.
+- Put a title and optional `pg-choice-description` inside `pg-choice-content`. For application-managed selection, use direct child buttons with `aria-pressed`.
+- In `pg-tabs`, repeat a radio, its matching label and a `pg-tab-panel` as adjacent siblings. Use unique input IDs, one radio name per group and one checked radio.
+- Tabs and the theme switch reflect the native radio's `:focus-visible` state on its label. The tab underline and selected theme background show the current choice independently of focus. Keep the radios keyboard accessible.
 
-- [Home](https://github.com/openpotato/playground.css/wiki/Home): Introduction, installation, getting started and the four cascade layers.
-- [Foundation](https://github.com/openpotato/playground.css/wiki/Foundation): Semantic HTML, cascade precedence, document defaults, typography, media, code and keyboard focus.
-- [Components](https://github.com/openpotato/playground.css/wiki/Components): Panels, notes, previews, badges, buttons, theme switch, tables, tabs, disclosures, dialogs and popovers.
-- [Form Controls](https://github.com/openpotato/playground.css/wiki/Form-Controls): Native inputs, textareas, selects, checkbox and radio groups, validation, supporting text and forms.
-- [Layout](https://github.com/openpotato/playground.css/wiki/Layout): Page shell, containers, stacks, inline layouts, toolbars, actions, responsive grids, split views, form fields and scroll regions.
-- [Utilities](https://github.com/openpotato/playground.css/wiki/Utilities): Complete utility reference for flexbox, grid columns and spans, alignment, sizing, overflow, container queries, typography, surfaces, spacing and visibility.
-- [Themes and Customization](https://github.com/openpotato/playground.css/wiki/Themes-and-Customization): Automatic and explicit color schemes, theme switch, scoped customization and complete design-token reference.
-- [Accessibility](https://github.com/openpotato/playground.css/wiki/Accessibility): Semantic landmarks, skip navigation, keyboard focus, accessible forms, native overlays, contrast and motion preferences.
-- [Browser Compatibility](https://github.com/openpotato/playground.css/wiki/Browser-Compatibility): Modern CSS requirements, progressive enhancements, native fallbacks and manual compatibility testing.
-- [Practical Examples](https://github.com/openpotato/playground.css/wiki/Practical-Examples): Complete standalone HTML documents, including a working JSON formatter, native dialog and troubleshooting.
+## Menus and submenus
 
-## Showcase
+- Pair a `<button type="button" class="pg-menu-trigger" popovertarget="files">` with a following `<div id="files" class="pg-menu" popover role="group">`. Use a unique ID and name the group with `aria-label` or `aria-labelledby`.
+- Put links, buttons and `<hr>` separators directly in the menu. Use `focusgroup="menu nomemory"` for vertical arrow navigation and `autofocus` on the first enabled item. Keep native Tab navigation.
+- Wrap each nested trigger and its following menu in a separate `pg-submenu`. Set `popovertarget` and `interestfor` on the trigger to the child menu ID. Add `popovertargetaction="show"` so clicking after hover keeps it open. The top-level button toggles its menu.
+- Use `<button type="button" disabled>` for an unavailable command or submenu trigger. For an unavailable link use `<a role="link" aria-disabled="true">` with no `href`, `tabindex` or activation handler. A live link remains actionable with `aria-disabled` alone. Disabled rows show a barred circle and are skipped during navigation.
+- Submenus open beside the trigger on hover, click, tap or Enter. They can switch sides or stack when space is limited. Escape dismisses an open menu. For a Back button, set `popovertarget` to the submenu ID and `popovertargetaction="hide"`.
+- Set the minimum menu width with `--pg-menu-min-size`. Decorative SVGs use `--pg-icon-size` and `aria-hidden="true"`.
 
-- [Interactive showcase](https://openpotato.github.io/playground.css/): Live HTML and CSS examples organized by the four cascade layers.
-- [Foundation](https://openpotato.github.io/playground.css/#foundation): Design tokens, themes, typography, semantic element defaults and keyboard focus.
-- [Components](https://openpotato.github.io/playground.css/#components): Surfaces, native controls, buttons, tables, tabs, disclosures, dialogs and popovers.
-- [Selection lists](https://openpotato.github.io/playground.css/#selection-lists): Full-width native radio and checkbox choices with optional descriptions, and application-managed button selection.
-- [Media previews](https://openpotato.github.io/playground.css/#media-browser): Compact general content and media frames, checkerboard transparency and empty states.
-- [Layout](https://openpotato.github.io/playground.css/#layout): Containers, stack, inline, grid, split, toolbar, form fields and scroll regions.
-- [Utilities](https://openpotato.github.io/playground.css/#utilities): Flexbox, grid columns, alignment, sizing, container queries, typography, surfaces, spacing and visibility.
+## Layout and text
 
-## Source and distribution
+- Use `pg-stack` for vertical groups and `pg-inline` for wrapping rows. Group controls with `pg-inline pg-gap-3`. Add `pg-justify-between` to distribute them. Spacing utilities share a scale from 0 to 6.
+- Use `pg-grid` for regular columns or `pg-grid-compact` for smaller items. Each works on its own. Their preferred minimum widths are `--pg-grid-min` (19rem) and `--pg-grid-compact-min` (12rem).
+- For unequal panes, use `pg-grid pg-cols-3` and give the wider item `pg-col-span-2`. Keep spans within the column count. Use `pg-col-span-full` for a full row.
+- Put `pg-query-container` on an ancestor and `pg-stack-narrow` on a grid or flex row inside it. Below 24rem of container width, flex rows become columns and grids use one column with direct child spans reset.
+- Use `pg-min-h-0` for a flex child that must shrink for nested scrolling and `pg-max-w-full` to limit inline size. Use `pg-shrink` to restore shrinking and `pg-grow-0` to disable growth.
+- Use `pg-text-break` for long identifiers, `pg-text-nowrap` for short values and `pg-truncate` for ellipsis on a constrained block or flex item. Keep the full value accessible.
+- Apply `pg-success`, `pg-error`, `pg-warning` or `pg-info` to status text, a `pg-note` or a `pg-badge`. Include a text label so the meaning is clear without color.
+- Use `hidden` for inactive content and `pg-visually-hidden` for supplementary text that should remain available to assistive technology.
 
-- [Readable stylesheet](https://openpotato.github.io/playground.css/playground.css): Authoritative CSS source with comments, public selectors, custom properties and feature queries.
-- [GitHub repository](https://github.com/openpotato/playground.css): Project source, showcase HTML and development workflow.
-- [GitHub releases](https://github.com/openpotato/playground.css/releases): Versioned downloadable stylesheets and release information.
-- [README](https://openpotato.github.io/playground.css/README.md): Project overview, installation and development instructions.
-- [License](https://openpotato.github.io/playground.css/LICENSE): MIT license.
+## Data and previews
 
-## Optional
+- Apply `pg-description-list` to a `<dl>` with direct term and value pairs or one `<div>` per pair. Pairs stack below 24rem. Combine `pg-description-list-bordered` and `pg-description-list-compact` as needed.
+- For statistics, use `pg-stat-grid` on a `<dl>` with each term and value grouped in a `<div>`.
+- Wrap wide tables in `pg-scroll`. Use `pg-table-wrap` for prose, `pg-table-fixed` for predictable columns, `pg-table-hover` for row feedback and `pg-table-sticky-head` for a sticky `<thead>`. Give scroll regions an accessible name and keyboard access.
+- Pair `textarea.pg-code-editor` and `pre.pg-code-output` for aligned panes. Use `pre.pg-code-output-auto` for bounded growth and `pg-text-pre-wrap` for wrapped logs. Both panes use `--pg-code-padding` and `--pg-code-tab-size`.
+- Put an empty-state `<p>` directly inside `pg-preview-media`. Set `hidden` on the paragraph when showing media.
 
-- [Minified stylesheet](https://openpotato.github.io/playground.css/playground.min.css): Equivalent compact CSS distribution.
-- [Issue tracker](https://github.com/openpotato/playground.css/issues): Bug reports, feature requests and questions.
+## Reference
+
+- [Showcase](https://openpotato.github.io/playground.css/) — Working markup for the four cascade layers.
+- [Theme switch](https://openpotato.github.io/playground.css/#theme-switch) — System, light and dark radio choices.
+- [Menus and submenus](https://openpotato.github.io/playground.css/#menus) — Downloads, disabled items and nested commands.
+- [Tables and tabs](https://openpotato.github.io/playground.css/#tables) — Radio-controlled views of the same data.
+- [Layouts](https://openpotato.github.io/playground.css/#layout) — Responsive grids, flex rows and form fields.
+- [Utilities](https://openpotato.github.io/playground.css/#utilities) — Sizing, typography, spacing and visibility.
+- [Stylesheet](https://openpotato.github.io/playground.css/playground.css) — Selectors, properties and cascade rules.
+- [Repository](https://github.com/openpotato/playground.css) — Source, README and license.
+- [Releases](https://github.com/openpotato/playground.css/releases) — Versioned readable and minified stylesheets.

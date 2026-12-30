@@ -6,10 +6,10 @@
 A lightweight, open-source, dependency-free CSS foundation for developer playgrounds and standalone web tools, with a focus on semantic HTML, modern browser capabilities and simplicity.
 
 + Supports modern browsers with progressive enhancement of newer CSS features.
-+ Organizes styles into four native cascade layers: Foundation, Components, Layout and Utilities.
++ Organizes styles into four native cascade layers for foundations, components, layouts and utilities.
 + Styles semantic HTML and native form controls without requiring a JavaScript framework.
 + Supports automatic light and dark themes, explicit theme selection and independently themed subtrees.
-+ Provides reusable panels, previews, buttons, tables, tabs, disclosures, dialogs and popovers.
++ Provides panels, previews, buttons, nested menus, description lists, tables, tabs, disclosures, dialogs and popovers.
 + Provides responsive layout primitives based on Flexbox, CSS Grid, intrinsic sizing and container queries.
 + Supports content-sized textareas, customizable native selects and anchored popovers where available.
 + Includes utility classes for layout, spacing, alignment, typography, surfaces and visibility.
@@ -30,7 +30,7 @@ Download `playground.css` or `playground.min.css` from [GitHub Releases](https:/
 Alternatively, load a versioned stylesheet directly from [jsDelivr](https://www.jsdelivr.com/):
 
 ``` html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openpotato/playground.css@v0.0.4/playground.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openpotato/playground.css@v0.0.5/playground.min.css">
 ```
 
 Replace the version tag with the desired published release. No package manager or build step is required to use Playground.css.

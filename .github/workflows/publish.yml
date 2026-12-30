@@ -3,7 +3,7 @@ name: Build and publish
 on:
   push:
     branches:
-      - 'main'
+      - "main"
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
 
       - name: Check version metadata
@@ -141,51 +141,73 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
+          set -euo pipefail
+          export GH_REPO="$GITHUB_REPOSITORY"
           tag="v$VERSION"
           release_dir="$RUNNER_TEMP/playground-release"
           cdn="https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@$tag"
+          assets=(playground.css playground.min.css LICENSE)
 
-          # Never move an existing tag. A versioned CDN URL must remain immutable.
+          # Check the distribution against the exact revision used by the build.
+          for file in playground.css index.html README.md LICENSE llms.txt; do
+            cmp "$file" "$release_dir/$file"
+          done
+          test -s "$release_dir/playground.min.css"
+
+          # jsDelivr reads the tagged tree. Never move a tag, even on a retry.
           if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
-            echo "Version $tag already exists; skipping release."
-            echo "Existing version: $cdn/playground.min.css" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            git fetch --no-tags origin "refs/tags/$tag"
+            for file in "${assets[@]}"; do
+              if ! git show "FETCH_HEAD:$file" | cmp - "$release_dir/$file"; then
+                echo "::error::$tag already points to different $file content. Bump the version."
+                exit 1
+              fi
+            done
           else
             status=$?
             if [[ "$status" -ne 2 ]]; then
               echo "::error::Could not check the remote release tag."
               exit "$status"
             fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            cp "$release_dir/playground.min.css" playground.min.css
+            git add -- playground.min.css
+            if ! git diff --cached --quiet; then
+              git commit -m "Build Playground.css $VERSION"
+            fi
+            git tag -a "$tag" -m "Playground.css $VERSION"
+            git push origin "refs/tags/$tag"
           fi
 
-          # Check that the artifact belongs to this source revision.
-          for file in playground.css index.html README.md LICENSE llms.txt; do
-            cmp "$file" "$release_dir/$file"
+          # A successful lookup includes drafts. A failed request must stop the job.
+          release_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.tag_name == \"$tag\") | .id")
+          if [[ -z "$release_id" ]]; then
+            gh release create "$tag" --verify-tag --draft \
+              --title "Playground.css $VERSION" --generate-notes
+          elif [[ ! "$release_id" =~ ^[0-9]+$ ]]; then
+            echo "::error::Cannot identify a unique release for $tag."
+            exit 1
+          fi
+
+          # Resume an interrupted upload. Only replace empty draft placeholders.
+          release=$(gh release view "$tag" --json isDraft,assets)
+          draft=$(jq -r '.isDraft' <<< "$release")
+          for file in "${assets[@]}"; do
+            state=$(jq -r --arg file "$file" '.assets[] | select(.name == $file) |
+              if .state == "starter" and .size == 0 then "empty" else .state end' <<< "$release")
+            if [[ -z "$state" ]]; then
+              gh release upload "$tag" "$release_dir/$file"
+            elif [[ "$draft" == true && "$state" == empty ]]; then
+              gh release upload "$tag" "$release_dir/$file" --clobber
+            fi
+            gh release download "$tag" --pattern "$file" --output - | cmp - "$release_dir/$file"
           done
-          test -s "$release_dir/playground.min.css"
 
-          # jsDelivr serves files from the Git tree, not GitHub Release attachments.
-          # If needed, create a detached distribution commit containing the build.
-          # The default branch remains untouched.
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp "$release_dir/playground.min.css" playground.min.css
-          git add -- playground.min.css
-          if ! git diff --cached --quiet; then
-            git commit -m "Build Playground.css $VERSION"
+          if [[ "$draft" == true ]]; then
+            gh release edit "$tag" --draft=false
           fi
-
-          git tag -a "$tag" -m "Playground.css $VERSION"
-          git push origin "refs/tags/$tag"
-
-          gh release create "$tag" \
-            --repo "$GITHUB_REPOSITORY" \
-            --verify-tag \
-            --title "Playground.css $VERSION" \
-            --generate-notes \
-            "$release_dir/playground.css" \
-            "$release_dir/playground.min.css" \
-            "$release_dir/LICENSE"
 
           {
             echo "### Playground.css $tag"

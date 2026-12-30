@@ -1,5 +1,5 @@
 /*!
- * Playground.css v0.0.4
+ * Playground.css v0.0.5
  * SPDX-License-Identifier: MIT
  *
  * MIT License
@@ -33,13 +33,13 @@
  * layout      - page shell and composable layout primitives.
  * utilities   - opt-in, single-purpose overrides.
  *
- * The declared layer order is part of the cascade contract. For normal declarations,
- * later layers take precedence over earlier ones; unlayered consumer styles take
- * precedence over all four. Important declarations reverse layer precedence, which
- * protects native hidden states and inactive tab panels from normal layout utilities.
+ * For normal declarations, later layers win. Unlayered application styles take
+ * precedence over all four layers. The !important flag protects hidden elements
+ * and inactive tab panels from normal display rules. Among important declarations,
+ * earlier layers win and all layers take precedence over unlayered styles.
  *
- * All public classes and custom properties use the pg- prefix. Prefer overriding
- * custom properties to replacing component declarations.
+ * Public classes use the pg- prefix and custom properties use --pg-. Prefer
+ * overriding custom properties when customizing a component.
  */
 @layer playground.foundation, playground.components, playground.layout, playground.utilities;
 
@@ -71,15 +71,17 @@
     --pg-control-border: light-dark(#858585, #737373);
     --pg-accent: light-dark(#222, #eee);
     --pg-on-accent: light-dark(#fff, #141414);
-    --pg-link: var(--pg-text);
     --pg-focus: light-dark(#555, #ddd);
     --pg-success: light-dark(#216b4b, #86dcb6);
     --pg-error: light-dark(#b12835, #ffa0a9);
     --pg-warning: light-dark(#805400, #ffd28b);
     --pg-info: light-dark(#1d5e9f, #9ecaff);
-    --pg-invalid: var(--pg-error);
 
-    /* Spacing scale and common spacing aliases. */
+    /* Optional --pg-link, --pg-invalid and --pg-space overrides are resolved at each use
+     * so local text, error and spacing values also work in nested themes.
+     */
+
+    /* Spacing scale and default layout gap. */
     --pg-space-0: 0;
     --pg-space-1: 0.25rem;
     --pg-space-2: 0.5rem;
@@ -87,27 +89,29 @@
     --pg-space-4: 1rem;
     --pg-space-5: 1.5rem;
     --pg-space-6: 2rem;
-    --pg-space: var(--pg-space-4);
     --pg-gap: 1.25rem;
 
-    /* Page constraints and intrinsic grid column sizes. */
+    /* Page constraints and preferred grid column widths. */
     --pg-page-width: 76rem;
     --pg-page-gutter: clamp(1rem, 3vw, 2rem);
     --pg-grid-min: 19rem;
-    --pg-split-min: 22rem;
-    --pg-form-grid-min: 12rem;
+    --pg-grid-compact-min: 12rem;
     --pg-stat-grid-min: 8rem;
-    --pg-master-detail-master-min: 16rem;
-    --pg-master-detail-detail-min: 32rem;
 
     /* Component geometry and elevation. */
     --pg-panel-padding: clamp(1rem, 2.5vw, 1.5rem);
     --pg-radius: 0.65rem;
     --pg-control-radius: 0.4rem;
+    --pg-badge-radius: 0.75rem;
     --pg-control-height: 2.5rem;
+    --pg-icon-size: 1.125rem;
+    --pg-menu-min-size: 12rem;
     --pg-preview-media-ratio: 8 / 5;
     --pg-checkerboard-size: 1.25rem;
     --pg-code-block-size: clamp(16rem, 45dvh, 24rem);
+    --pg-code-editor-min-size: 4rem;
+    --pg-code-padding: 1rem;
+    --pg-code-tab-size: 2;
     --pg-code-output-min-size: 7rem;
     --pg-code-output-max-size: 24rem;
     --pg-code-font-size: 1rem;
@@ -127,7 +131,7 @@
   /* ----------------------------------------------------------------------------------------------
    * Theme selection and contrast
    *
-   * The default color scheme follows the system preference. Set data-theme to light, dark or auto 
+   * The default color scheme follows the system preference. Set data-theme to light, dark or auto
    * on the root or a nested preview to override or restore that preference.
    * ---------------------------------------------------------------------------------------------- */
   :where([data-theme="light"]) {
@@ -166,7 +170,7 @@
   /* ----------------------------------------------------------------------------------------------
    * Document defaults and visibility
    *
-   * Use border-box dimensions consistently and allow native hidden states to win over component 
+   * Use border-box dimensions consistently and allow native hidden states to win over component
    * and utility display declarations.
    * ---------------------------------------------------------------------------------------------- */
   *,
@@ -186,14 +190,24 @@
     display: none !important;
   }
 
-  /* Closed native popovers must also remain hidden when given layout classes. */
+  /* Keep closed popovers out of the layout even when they have layout classes. */
   :where([popover]:not(:popover-open)) {
     display: none !important;
   }
 
-  /* Older browsers cannot open native popovers. Hide their inactive surfaces and invokers
-   * rather than exposing fixed-position content or nonfunctional controls.
-   */
+  /* Without interest invokers, a submenu can also be previewed outside the top
+   * layer. Keep keyboard navigation on the native focus and activation path. */
+  @media (hover: hover) and ((width >= 26rem) or (height >= 30rem)) {
+    @supports (position-area: block-end span-inline-end) and (position-try-fallbacks: flip-block) and (position-anchor: auto) and
+      (anchor-scope: --pg-submenu) and (not (interest-delay: 0s)) {
+      .pg-submenu > .pg-menu-trigger:enabled:not([hidden], :focus-visible)
+        + .pg-menu[popover]:not(:popover-open, [hidden]) {
+        display: block !important;
+      }
+    }
+  }
+
+  /* Hide popovers and their invokers in browsers without native popover support. */
   @supports not selector(:popover-open) {
     :where([popover], [popovertarget]) {
       display: none !important;
@@ -232,7 +246,7 @@
     background: var(--pg-accent);
   }
 
-  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, figure, pre) {
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, figure, pre, address) {
     margin-block: 0 0.8em;
   }
 
@@ -265,7 +279,7 @@
     font-size: 1rem;
   }
 
-  :where(p, li, dd, figcaption, caption) {
+  :where(p, li, dt, dd, figcaption, caption, blockquote, summary, label, legend) {
     overflow-wrap: anywhere;
   }
 
@@ -289,7 +303,7 @@
 
   /* Preserve the native link affordance; hover strengthens the underline. */
   :where(a) {
-    color: var(--pg-link);
+    color: var(--pg-link, var(--pg-text));
     text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
     overflow-wrap: anywhere;
@@ -308,6 +322,43 @@
     font-weight: 650;
   }
 
+  :where(mark) {
+    color: var(--pg-text);
+    background: color-mix(in srgb, var(--pg-warning) 24%, var(--pg-surface));
+  }
+
+  :where(ins) {
+    color: var(--pg-success);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  :where(del) {
+    color: var(--pg-error);
+    text-decoration: line-through;
+  }
+
+  :where(ins, del) {
+    background: color-mix(in srgb, currentColor 8%, var(--pg-surface));
+  }
+
+  :where(output) {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  :where(abbr[title]) {
+    cursor: help;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+  }
+
+  :where(address) {
+    font-style: normal;
+    overflow-wrap: anywhere;
+  }
+
   :where(hr) {
     border: 0;
     border-block-start: 1px solid var(--pg-border);
@@ -316,15 +367,16 @@
   }
 
   :where(blockquote) {
+    margin-inline: 0;
     border-inline-start: 3px solid var(--pg-control-border);
-    padding-inline-start: var(--pg-space);
+    padding-inline-start: var(--pg-space, var(--pg-space-4));
     color: var(--pg-muted);
   }
 
   /* ----------------------------------------------------------------------------------------------
    * Code and keyboard references
    *
-   * Inline code uses a muted background; preformatted examples scroll horizontally when necessary 
+   * Inline code uses a muted background; preformatted examples scroll horizontally when necessary
    * rather than widening the surrounding page.
    * ---------------------------------------------------------------------------------------------- */
   :where(code, kbd, samp, pre) {
@@ -347,12 +399,12 @@
   pre {
     max-inline-size: 100%;
     overflow: auto;
-    padding: var(--pg-space);
+    padding: var(--pg-space, var(--pg-space-4));
     border: 1px solid var(--pg-border);
     border-radius: var(--pg-radius);
     background: var(--pg-surface-muted);
     line-height: 1.6;
-    tab-size: 2;
+    tab-size: var(--pg-code-tab-size);
   }
 
   pre :where(code, samp) {
@@ -391,16 +443,20 @@
     :where(:focus-visible) {
       outline-color: Highlight;
     }
+
+    :where(mark) {
+      background: Mark;
+      color: MarkText;
+    }
   }
 }
 
 @layer playground.components {
 
   /* ----------------------------------------------------------------------------------------------
-   * Surfaces and playground content
+   * Panels
    *
-   * Panels establish a bordered surface, notes highlight supporting information, and previews 
-   * center example content while containing overflow.
+   * Use a panel to group related content on a separate surface.
    * ---------------------------------------------------------------------------------------------- */
   .pg-panel {
     background: var(--pg-surface);
@@ -413,91 +469,27 @@
 
   /* Separate the panel header from its content without adding a trailing heading margin. */
   :where(.pg-panel > header) {
-    margin-block-end: var(--pg-space);
+    margin-block-end: var(--pg-space, var(--pg-space-4));
   }
 
   :where(.pg-panel > header > :last-child):not(:where(dialog, [popover])) {
     margin-block-end: 0;
   }
 
+  /* ----------------------------------------------------------------------------------------------
+   * Notes and badges
+   *
+   * Notes highlight supporting information. Badges label content inline. Both use the same
+   * status variants for success, error, warning and information messages.
+   * ---------------------------------------------------------------------------------------------- */
   .pg-note {
-    padding: 0.75rem 1rem;
+    padding: var(--pg-space-3) var(--pg-space-4);
     background: var(--pg-surface-muted);
     border-inline-start: 6px solid var(--pg-accent);
     border-radius: var(--pg-control-radius);
     overflow-wrap: anywhere;
   }
 
-  .pg-preview,
-  .pg-preview-media {
-    display: grid;
-    place-items: center;
-    min-block-size: 10rem;
-    min-inline-size: 0;
-    padding: var(--pg-space);
-    background: var(--pg-surface-muted);
-    border: 1px dashed var(--pg-control-border);
-    border-radius: var(--pg-radius);
-    overflow: auto;
-    text-align: center;
-  }
-
-  .pg-preview> :not(:where(dialog, [popover])),
-  .pg-preview-media> :not(:where(dialog, [popover])) {
-    max-inline-size: 100%;
-    margin-block: 0;
-  }
-
-  /* Reserve the preview area before media loads and scale its contents to fit. */
-  .pg-preview-media {
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    min-block-size: 0;
-    aspect-ratio: var(--pg-preview-media-ratio);
-    padding: 0;
-    background: var(--pg-surface);
-    border-style: solid;
-    overflow: hidden;
-  }
-
-  .pg-preview-media>:where(img, canvas, svg, video) {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    min-inline-size: 0;
-    min-block-size: 0;
-    object-fit: contain;
-  }
-
-  /* Give text placeholders a preferred frame size without constraining their content.
-   * The empty grid item supplies the aspect ratio; longer text can grow the same track.
-   */
-  .pg-preview-media:has(> :is(p, .pg-preview-placeholder)) {
-    aspect-ratio: auto;
-    grid-template-rows: auto;
-  }
-
-  .pg-preview-media:has(> :is(p, .pg-preview-placeholder))::before {
-    content: "";
-    grid-area: 1 / 1;
-    inline-size: 100%;
-    aspect-ratio: var(--pg-preview-media-ratio);
-    pointer-events: none;
-  }
-
-  .pg-preview-media>:where(p, .pg-preview-placeholder) {
-    grid-area: 1 / 1;
-    padding: var(--pg-space-4);
-    background: var(--pg-surface);
-    border-radius: var(--pg-control-radius);
-    overflow-wrap: anywhere;
-    min-inline-size: 0;
-  }
-
-  /* ----------------------------------------------------------------------------------------------
-   * Labels and branding
-   *
-   * Use a badge for compact supplementary information and pg-brand for a site identity.
-   * ---------------------------------------------------------------------------------------------- */
   .pg-badge {
     display: inline-flex;
     align-items: center;
@@ -506,39 +498,23 @@
     color: var(--pg-muted);
     background: var(--pg-surface-muted);
     border: 1px solid var(--pg-border);
-    border-radius: 999px;
+    border-radius: var(--pg-badge-radius);
     font-size: 0.75rem;
     font-weight: 550;
     overflow-wrap: anywhere;
   }
 
-  /* The status color also supplies the border and the subtle background tint. */
-  .pg-note-success,
-  .pg-badge-success {
-    color: var(--pg-success);
-  }
-
-  .pg-note-error,
-  .pg-badge-error {
-    color: var(--pg-error);
-  }
-
-  .pg-note-warning,
-  .pg-badge-warning {
-    color: var(--pg-warning);
-  }
-
-  .pg-note-info,
-  .pg-badge-info {
-    color: var(--pg-info);
-  }
-
-  :is(.pg-note-success, .pg-note-error, .pg-note-warning, .pg-note-info,
-    .pg-badge-success, .pg-badge-error, .pg-badge-warning, .pg-badge-info) {
+  /* Only notes and badges use the status text color for the border and background tint. */
+  :where(.pg-note, .pg-badge):is(.pg-success, .pg-error, .pg-warning, .pg-info) {
     background: color-mix(in srgb, currentColor 8%, var(--pg-surface));
     border-color: currentColor;
   }
 
+  /* ----------------------------------------------------------------------------------------------
+   * Branding
+   *
+   * Use pg-brand for the site name or its link in the page header.
+   * ---------------------------------------------------------------------------------------------- */
   .pg-brand {
     font-size: 1rem;
     font-weight: 700;
@@ -633,35 +609,6 @@
     }
   }
 
-  /* Code panes share a height and preserve indentation. Long lines scroll within the pane. */
-  textarea.pg-code-editor,
-  pre.pg-code-output,
-  pre.pg-code-output-auto {
-    display: block;
-    inline-size: 100%;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    block-size: var(--pg-code-block-size);
-    font-family: var(--pg-font-mono);
-    font-size: var(--pg-code-font-size);
-    line-height: var(--pg-code-line-height);
-    white-space: pre;
-    overflow-wrap: normal;
-    tab-size: 2;
-    overflow: auto;
-  }
-
-  textarea.pg-code-editor {
-    min-block-size: 4rem;
-    resize: vertical;
-  }
-
-  pre.pg-code-output-auto {
-    block-size: auto;
-    min-block-size: var(--pg-code-output-min-size);
-    max-block-size: var(--pg-code-output-max-size);
-  }
-
   /* Only dropdown-style selects receive the custom chevron. Multiple and listbox-style
    * selects retain native appearance, and the chevron follows the direction of the text.
    */
@@ -693,55 +640,55 @@
         appearance: base-select;
         background-image: none;
         padding-inline-end: 0.7rem;
-        gap: 0.5rem;
-      }
+        gap: var(--pg-space-2);
 
-      /* base-select supplies its own picker icon; replace it with our existing SVG
-       * so enhanced and traditional dropdowns use the same chevron. Logical margin
-       * placement keeps the icon at the inline end in both LTR and RTL.
-       */
-      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))::picker-icon {
-        content: "";
-        display: block;
-        flex: 0 0 1rem;
-        inline-size: 1rem;
-        block-size: 1rem;
-        align-self: center;
-        margin-inline-start: auto;
-        background: var(--pg-select-chevron) center / contain no-repeat;
-      }
+        /* base-select supplies its own picker icon; replace it with our existing SVG
+         * so enhanced and traditional dropdowns use the same chevron. Logical margin
+         * placement keeps the icon at the inline end in both LTR and RTL.
+         */
+        &::picker-icon {
+          content: "";
+          display: block;
+          flex: 0 0 1rem;
+          inline-size: 1rem;
+          block-size: 1rem;
+          align-self: center;
+          margin-inline-start: auto;
+          background: var(--pg-select-chevron) center / contain no-repeat;
+        }
 
-      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"]))::picker(select) {
-        appearance: base-select;
-        box-sizing: border-box;
-        max-block-size: min(18rem, 50dvb);
-        overflow: auto;
-        padding: 0.25rem;
-        border: 1px solid var(--pg-control-border);
-        border-radius: var(--pg-control-radius);
-        background: var(--pg-surface);
-        color: var(--pg-text);
-        font: inherit;
-        box-shadow: var(--pg-shadow);
-      }
+        &::picker(select) {
+          appearance: base-select;
+          box-sizing: border-box;
+          max-block-size: min(18rem, 50dvb);
+          overflow: auto;
+          padding: var(--pg-space-1);
+          border: 1px solid var(--pg-control-border);
+          border-radius: var(--pg-control-radius);
+          background: var(--pg-surface);
+          color: var(--pg-text);
+          font: inherit;
+          box-shadow: var(--pg-shadow);
+        }
 
-      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"])) option {
-        min-block-size: var(--pg-control-height);
-        padding: 0.5rem 0.7rem;
-        border-radius: var(--pg-control-radius);
-      }
+        & option {
+          min-block-size: var(--pg-control-height);
+          padding: 0.5rem 0.7rem;
+          border-radius: var(--pg-control-radius);
+        }
 
-      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"])) option:checked {
-        font-weight: 600;
-      }
+        & option:checked {
+          font-weight: 600;
+        }
 
-      select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"])) option:focus {
-        background: var(--pg-surface-muted);
-      }
-
-      @media (hover: hover) {
-        select.pg-select-custom:not([multiple]):not([size]:not([size="1"]):not([size="0"])) option:hover {
+        & option:focus {
           background: var(--pg-surface-muted);
+        }
+
+        @media (hover: hover) {
+          & option:hover {
+            background: var(--pg-surface-muted);
+          }
         }
       }
     }
@@ -767,7 +714,7 @@
   /* Color and file inputs use specialized dimensions without replacing their native UI. */
   :where(input[type="color"]) {
     inline-size: min(100%, 5rem);
-    padding: 0.25rem;
+    padding: var(--pg-space-1);
     cursor: pointer;
   }
 
@@ -785,8 +732,26 @@
    * aria-invalid supports validation managed by the application.
    */
   :where(input, select, textarea):is(:user-invalid, [aria-invalid="true"]) {
-    border-color: var(--pg-invalid);
+    border-color: var(--pg-invalid, var(--pg-error));
     border-style: dashed;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Field descriptions
+   *
+   * Help and error messages are visual styles only. Associate descriptive text with its control
+   * using aria-describedby where appropriate.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-field-help,
+  .pg-field-error {
+    color: var(--pg-muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .pg-field-error {
+    color: var(--pg-invalid, var(--pg-error));
+    font-weight: 600;
   }
 
   /* ----------------------------------------------------------------------------------------------
@@ -799,7 +764,7 @@
   :where(.pg-selection-list > label) {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: var(--pg-space-2);
     min-block-size: 1.5rem;
     min-inline-size: 0;
     font-weight: 450;
@@ -807,7 +772,7 @@
     cursor: pointer;
   }
 
-  :where(.pg-choice, .pg-selection-list > label)> :where(input[type="checkbox"], input[type="radio"]) {
+  :where(.pg-choice, .pg-selection-list > label) > :where(input[type="checkbox"], input[type="radio"]) {
     margin-block-start: 0.2rem;
   }
 
@@ -861,30 +826,32 @@
       padding: 0.2rem;
     }
 
-    .pg-theme-switch>label {
+    .pg-theme-switch > label {
       position: relative;
       min-block-size: 1.5rem;
       padding: 0.3rem 0.65rem;
       border: 1px solid transparent;
-      border-radius: max(0px, calc(var(--pg-control-radius) - 0.15rem));
+      border-radius: max(0rem, calc(var(--pg-control-radius) - 0.15rem));
       color: var(--pg-muted);
       font-size: 0.8125rem;
       overflow-wrap: anywhere;
       cursor: pointer;
     }
 
-    .pg-theme-switch>label:has(> input:checked) {
+    .pg-theme-switch > label:has(> input:checked) {
       background: var(--pg-accent);
       color: var(--pg-on-accent);
     }
   }
 
-  /* The theme switch and tabs need custom visual indicators. Keep their radios native and
-   * focusable, and show focus on the corresponding visible label even after arrow-key moves.
-   * Ordinary choices and selection lists do not hide the native controls.
-   */
-  .pg-theme-switch>label>input[type="radio"],
-  .pg-tabs>input[type="radio"] {
+  /* ----------------------------------------------------------------------------------------------
+   * Shared radio controls for the theme switch and tabs
+   *
+   * Keep the radios focusable. Both controls reflect :focus-visible on the label.
+   * Ordinary choices and selection lists retain their native indicators.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-theme-switch > label > input[type="radio"],
+  .pg-tabs > input[type="radio"] {
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
@@ -898,19 +865,25 @@
     white-space: nowrap;
   }
 
-  .pg-theme-switch>label:focus-within,
-  .pg-tabs>input[type="radio"]:focus+label {
+  .pg-theme-switch > label:has(> input[type="radio"]:focus-visible),
+  .pg-tabs > input[type="radio"]:focus-visible + label {
     outline: 2px solid var(--pg-focus);
     outline-offset: -2px;
+  }
+
+  /* The inset outline sits on the label's own background, including the selected accent. */
+  .pg-theme-switch > label:has(> input[type="radio"]:focus-visible) {
+    outline-color: currentColor;
   }
 
   /* ----------------------------------------------------------------------------------------------
    * Buttons and action links
    *
-   * Share a visual treatment between native buttons, the file selector button and pg-button links. 
-   * Links still navigate and native buttons still perform actions.
+   * Share a visual treatment between native buttons, the file selector button and pg-button links.
+   * Menu links share the button metrics and the transparent quiet variant.
    * ---------------------------------------------------------------------------------------------- */
-  :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button),
+  :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button,
+    .pg-menu > a),
   input::file-selector-button {
     display: inline-flex;
     justify-content: center;
@@ -947,17 +920,18 @@
     border-color: var(--pg-control-border);
   }
 
-  .pg-quiet {
+  .pg-quiet,
+  :is(.pg-menu, .pg-submenu) > :is(button, a) {
     background: transparent;
     color: var(--pg-text);
     border-color: transparent;
   }
 
-  /* Animate visual feedback only, not dimensions or focus outlines. */
+  /* Animate colors while keeping dimensions and focus outlines stable. */
   @media (prefers-reduced-motion: no-preference) {
 
     :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button,
-      .pg-theme-switch > label, .pg-selection-list > label),
+      .pg-menu > a, .pg-theme-switch > label, .pg-selection-list > label),
     input::file-selector-button {
       transition:
         background-color var(--pg-duration-fast) var(--pg-easing),
@@ -968,12 +942,14 @@
 
   /* Apply hover feedback only where the primary pointer can conveniently hover. */
   @media (hover: hover) {
-    :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button):hover {
+    :where(button, input[type="button"], input[type="reset"], input[type="submit"],
+      .pg-button):where(:not(:disabled)):hover {
       background: color-mix(in srgb, var(--pg-accent) 87%, var(--pg-on-accent));
     }
 
-    :where(.pg-secondary, .pg-quiet, input[type="reset"]):hover,
-    input:hover::file-selector-button {
+    :where(.pg-secondary, .pg-quiet, input[type="reset"]):where(:not(:disabled)):hover,
+    input:enabled:hover::file-selector-button,
+    :is(.pg-menu, .pg-submenu) > :is(button:enabled, a[href]):hover {
       background: var(--pg-surface-muted);
     }
 
@@ -992,23 +968,30 @@
     cursor: not-allowed;
   }
 
-  /* Group direct child choice labels or buttons in a single frame. A fieldset and legend
-   * name related native choices. Their indicators and keyboard behavior remain native;
-   * application-managed toggle buttons use aria-pressed.
-   */
+  /* ----------------------------------------------------------------------------------------------
+   * Selection lists and shared menu surfaces
+   *
+   * Group direct child choice labels or buttons in a single frame. A fieldset and legend
+   * name related native choices. Their indicators and keyboard behavior remain native.
+   * Application-managed toggle buttons use aria-pressed.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-menu,
   .pg-selection-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--pg-space-1);
-    min-inline-size: 0;
-    margin: 0;
     padding: var(--pg-space-1);
     border: 1px solid var(--pg-control-border);
     border-radius: var(--pg-radius);
     background: var(--pg-surface);
   }
 
-  .pg-selection-list>:is(button, label) {
+  .pg-selection-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pg-space-1);
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .pg-selection-list > :is(button, label) {
     min-block-size: var(--pg-control-height);
     min-inline-size: 0;
     inline-size: 100%;
@@ -1020,22 +1003,22 @@
     background: transparent;
   }
 
-  .pg-selection-list>button {
+  .pg-selection-list > button {
     color: var(--pg-text);
   }
 
-  .pg-selection-list>label {
+  .pg-selection-list > label {
     font-weight: 600;
   }
 
-  .pg-selection-list>:is(button[aria-pressed="true"], label:has(> input:checked)) {
+  .pg-selection-list > :is(button[aria-pressed="true"], label:has(> input:checked)) {
     background: color-mix(in srgb, var(--pg-accent) 10%, var(--pg-surface));
   }
 
   /* Only application-managed toggle buttons need a non-native selection indicator. Its
    * reserved space prevents layout shifts. Native radios and checkboxes stay visible.
    */
-  .pg-selection-list>button[aria-pressed]::after {
+  .pg-selection-list > button[aria-pressed]::after {
     content: "";
     flex: none;
     inline-size: 0.4rem;
@@ -1048,21 +1031,22 @@
     visibility: hidden;
   }
 
-  .pg-selection-list>button[aria-pressed="true"]::after {
+  .pg-selection-list > button[aria-pressed="true"]::after {
     visibility: visible;
   }
 
-  .pg-selection-list>button:focus-visible {
+  :is(.pg-menu, .pg-submenu) > :is(button, a):focus-visible,
+  .pg-selection-list > button:focus-visible {
     outline-offset: -2px;
   }
 
   @media (hover: hover) {
-    .pg-selection-list>:is(button:not([aria-pressed="true"], :disabled),
+    .pg-selection-list > :is(button:not([aria-pressed="true"], :disabled),
       label:has(> input:not(:checked, :disabled))):hover {
       background: var(--pg-surface-muted);
     }
 
-    .pg-selection-list>:is(button[aria-pressed="true"]:not(:disabled),
+    .pg-selection-list > :is(button[aria-pressed="true"]:not(:disabled),
       label:has(> input:checked:not(:disabled))):hover {
       background: color-mix(in srgb, var(--pg-accent) 16%, var(--pg-surface));
     }
@@ -1077,7 +1061,7 @@
     background: var(--pg-surface);
     border: 1px solid var(--pg-border);
     border-radius: var(--pg-radius);
-    padding: 0.75rem 1rem;
+    padding: var(--pg-space-3) var(--pg-space-4);
   }
 
   summary {
@@ -1086,20 +1070,20 @@
     min-block-size: 1.5rem;
   }
 
-  details[open]>summary {
-    margin-block-end: 0.75rem;
+  details[open] > summary {
+    margin-block-end: var(--pg-space-3);
   }
 
-  details> :last-child:not(:where(dialog, [popover])) {
+  details > :last-child:not(:where(dialog, [popover])) {
     margin-block-end: 0;
   }
 
-  /* Animate the native disclosure's content wrapper only when the browser can interpolate 
+  /* Animate the native disclosure's content wrapper only when the browser can interpolate
    * intrinsic sizes and defer its content-visibility change.
    */
   @media (prefers-reduced-motion: no-preference) {
     @supports selector(details::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
-      details>summary {
+      details > summary {
         margin-block-end: 0;
         transition: margin-block-end var(--pg-duration-slow) var(--pg-easing);
       }
@@ -1121,71 +1105,6 @@
   }
 
   /* ----------------------------------------------------------------------------------------------
-   * Tables and data displays
-   *
-   * Style semantic tables, with optional striped, bordered and compact variants.
-   * Wrap wide tables in pg-scroll to keep their entire content reachable.
-   * ---------------------------------------------------------------------------------------------- */
-  table {
-    inline-size: 100%;
-    border-collapse: collapse;
-    font-size: 0.875rem;
-  }
-
-  caption {
-    text-align: start;
-    padding-block: 0.5rem;
-  }
-
-  :where(th, td) {
-    padding: 0.65rem 0.75rem;
-    border-block-end: 1px solid var(--pg-border);
-    text-align: start;
-    vertical-align: top;
-  }
-
-  thead th {
-    background: var(--pg-surface-muted);
-    font-weight: 650;
-  }
-
-  tbody tr:last-child>* {
-    border-block-end: 0;
-  }
-
-  /* Wrap wide tables in .pg-scroll rather than clipping their content. */
-  .pg-scroll>table {
-    min-inline-size: max-content;
-  }
-
-  .pg-table-striped tbody tr:nth-child(even) {
-    background: var(--pg-surface-muted);
-  }
-
-  /* Restore the final row border explicitly for the fully bordered variant. */
-  .pg-table-bordered :where(th, td),
-  .pg-table-bordered tbody tr:last-child>* {
-    border: 1px solid var(--pg-border);
-  }
-
-  .pg-table-compact :where(th, td) {
-    padding: 0.35rem 0.5rem;
-  }
-
-  /* Align numeric values consistently using tabular figures and logical end alignment. */
-  .pg-numeric {
-    text-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Preserve native progress and meter rendering with a common track size. */
-  :where(progress, meter) {
-    inline-size: 100%;
-    block-size: 0.85rem;
-    vertical-align: middle;
-  }
-
-  /* ----------------------------------------------------------------------------------------------
    * Radio-based tabs
    *
    * Repeat radio input, label and panel as adjacent siblings with a shared radio name.
@@ -1200,7 +1119,7 @@
     min-inline-size: 0;
   }
 
-  .pg-tabs>label {
+  .pg-tabs > label {
     order: 0;
     position: relative;
     min-inline-size: 0;
@@ -1214,13 +1133,13 @@
     overflow-wrap: anywhere;
   }
 
-  .pg-tabs>input:checked+label {
+  .pg-tabs > input:checked + label {
     color: var(--pg-text);
     border-block-end-color: var(--pg-accent);
   }
 
-  /* Reflect the radio's focus on the visible label. */
-  .pg-tabs>input[type="radio"]:focus+label {
+  /* Raise and round the label only when the focus ring is visible. */
+  .pg-tabs > input[type="radio"]:focus-visible + label {
     z-index: 1;
     border-radius: var(--pg-control-radius);
   }
@@ -1231,11 +1150,11 @@
     order: 1;
     flex: 0 0 100%;
     min-inline-size: 0;
-    padding-block-start: var(--pg-space);
+    padding-block-start: var(--pg-space, var(--pg-space-4));
     border-block-start: 1px solid var(--pg-border);
   }
 
-  .pg-tabs>input:checked+label+.pg-tab-panel {
+  .pg-tabs > input:checked + label + .pg-tab-panel {
     display: block;
   }
 
@@ -1244,14 +1163,109 @@
     display: none !important;
   }
 
-  .pg-tab-panel> :last-child:not(:where(dialog, [popover])) {
+  .pg-tab-panel > :last-child:not(:where(dialog, [popover])) {
     margin-block-end: 0;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Menus and submenus
+   *
+   * Place each menu after its trigger. Wrap each nested pair in pg-submenu so
+   * sibling menus can use the same local anchor name without interfering.
+   * Use focusgroup="menu nomemory" for arrow navigation in supporting browsers.
+   * ---------------------------------------------------------------------------------------------- */
+  /* Dragging across a menu or double-clicking a disabled row should not select text. */
+  .pg-menu {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :is(.pg-menu, .pg-submenu) > :is(button, a) {
+    display: flex;
+    inline-size: 100%;
+    padding-inline: var(--pg-space-3);
+    justify-content: flex-start;
+    text-align: start;
+    font-weight: 500;
+  }
+
+  .pg-menu-trigger > svg,
+  :is(.pg-menu, .pg-submenu) > :is(button, a) > svg {
+    flex: none;
+    inline-size: var(--pg-icon-size);
+    block-size: var(--pg-icon-size);
+  }
+
+  .pg-menu > hr {
+    margin: var(--pg-space-1);
+  }
+
+  /* Browsers with interest invokers can open the real popover on hover.
+   * Passing through the row with the arrow keys should not open it. */
+  .pg-menu .pg-menu-trigger[interestfor] {
+    interest-delay: calc(infinity * 1s) 300ms;
+  }
+
+  .pg-menu .pg-menu-trigger[interestfor]:enabled:hover {
+    interest-delay-start: 120ms;
+  }
+
+  /* Only menu invokers need a chevron. Dismiss buttons also have a popovertarget. */
+  .pg-menu-trigger::after {
+    content: "";
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline: var(--pg-space-1);
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-0.1rem) rotate(45deg);
+  }
+
+  .pg-menu .pg-menu-trigger:enabled::after {
+    margin-inline-start: auto;
+    transform: rotate(-45deg);
+  }
+
+  .pg-menu .pg-menu-trigger:enabled:dir(rtl)::after {
+    transform: rotate(135deg);
+  }
+
+  :is(.pg-menu, .pg-submenu) > :is(button:enabled, a[href]):active,
+  .pg-menu .pg-menu-trigger:enabled:has(+ .pg-menu:is(:hover, :popover-open)) {
+    background: color-mix(in srgb, var(--pg-accent) 10%, var(--pg-surface));
+  }
+
+  /* Use disabled buttons for unavailable commands. An unavailable link has no href.
+   * Keep the label legible and replace the submenu arrow with a barred circle. */
+  :is(.pg-menu, .pg-submenu) > :is(button:disabled, a:not([href])) {
+    color: var(--pg-muted);
+    opacity: 1;
+    cursor: not-allowed;
+  }
+
+  /* Keep link placeholders and children of disabled buttons out of pointer hit testing. */
+  :is(.pg-menu, .pg-submenu) > a:not([href]),
+  :is(.pg-menu, .pg-submenu) > button:disabled * {
+    pointer-events: none;
+  }
+
+  :is(.pg-menu, .pg-submenu) > :is(button:disabled, a:not([href]))::after {
+    content: "";
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    margin-inline: auto var(--pg-space-1);
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    background: linear-gradient(45deg, transparent 44%, currentColor 44% 56%, transparent 56%);
+    transform: none;
   }
 
   /* ----------------------------------------------------------------------------------------------
    * Native dialogs and popovers
    *
-   * Provide a centered, scrollable surface for native top-layer elements. CSS does not open a 
+   * Provide a centered, scrollable surface for native top-layer elements. CSS does not open a
    * dialog; use the browser APIs or declarative popover controls as appropriate.
    * ---------------------------------------------------------------------------------------------- */
   :where(dialog, [popover]) {
@@ -1273,39 +1287,135 @@
     background: rgb(0 0 0 / 0.5);
   }
 
-  /* Anchor a native popover to its declarative invoker when requested.
-   * Use logical placement and try the other side on either axis if space is limited.
-   * A centered fallback is retained for browsers without anchor positioning.
+  /* Bound the menu to the viewport even when the browser centers native popovers. */
+  [popover].pg-menu {
+    inline-size: max-content;
+    min-inline-size: min(var(--pg-menu-min-size), calc(100dvi - 2rem));
+    max-inline-size: min(24rem, calc(100dvi - 2rem));
+  }
+
+  /* Keep the trigger and the flyout touching so the pointer can cross between them.
+   * Try both sides, including the diagonally opposite corner, before stacking.
    */
   @supports (position-area: block-end span-inline-end) and (position-try-fallbacks: flip-block) and (position-anchor: auto) {
-    [popover].pg-popover-anchor {
+    [popover].pg-menu {
       position-anchor: auto;
       position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline,
-        block-end span-all, block-start span-all, --pg-popover-center;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --pg-menu-fit;
       inset: auto;
-      margin: var(--pg-space-2);
-      inline-size: max-content;
-      max-inline-size: min(24rem, calc(100dvi - 2rem));
-      max-block-size: calc(100dvb - 2rem);
+      margin-block: var(--pg-space-1);
+      margin-inline: 0;
+      max-block-size: calc(100dvb - 1rem);
     }
 
-    /* If none of the anchored positions fits, fall back to a centered surface. */
-    @position-try --pg-popover-center {
+    .pg-menu [popover].pg-menu {
+      position-area: inline-end span-block-end;
+      position-try-fallbacks: inline-end span-all, inline-start span-all,
+        block-end span-all, block-start span-all, --pg-menu-fit;
+      margin: 0;
+    }
+
+    /* Scope the named anchor to one trigger and its submenu. Browsers without
+     * interest invokers can preview the same links before opening the popover. */
+    @media (hover: hover) and ((width >= 26rem) or (height >= 30rem)) {
+      @supports (anchor-scope: --pg-submenu) and (not (interest-delay: 0s)) {
+        .pg-submenu {
+          anchor-scope: --pg-submenu;
+          transition: none;
+        }
+
+        .pg-submenu > .pg-menu-trigger {
+          anchor-name: --pg-submenu;
+        }
+
+        .pg-submenu > .pg-menu[popover] {
+          position-anchor: --pg-submenu;
+        }
+
+        /* After dismissal suppress the preview until the pointer leaves the row.
+         * The trigger and an open popover always remain visible. */
+        .pg-submenu:has(> :popover-open) {
+          visibility: hidden;
+        }
+
+        .pg-submenu:is(:hover, :has(> :popover-open)) > :is(.pg-menu-trigger, :popover-open) {
+          visibility: visible;
+        }
+
+        .pg-submenu:hover:not(:has(> :popover-open)) {
+          transition: visibility 0s calc(infinity * 1s);
+        }
+
+        /* Resolve alternate positions when the preview opens. Keep that position
+         * briefly while the pointer moves diagonally to a lower item. */
+        .pg-submenu > .pg-menu[popover]:not(:popover-open) {
+          opacity: 1;
+          visibility: hidden;
+        }
+
+        .pg-submenu:not(:hover) > .pg-menu[popover]:not(:popover-open) {
+          position-try-fallbacks: none;
+          transition: visibility 0s 80ms, position-try-fallbacks 0s 80ms allow-discrete;
+        }
+
+        .pg-submenu > .pg-menu-trigger:enabled:hover + .pg-menu[popover]:not(:popover-open),
+        .pg-submenu > .pg-menu[popover]:not(:popover-open):hover {
+          visibility: inherit;
+          transition: none;
+        }
+
+        /* Dismiss a keyboard-opened submenu immediately on Escape. */
+        .pg-submenu > .pg-menu[popover]:not(:popover-open):focus-within {
+          transition: none;
+        }
+
+        /* Back is only needed after click or keyboard activation. */
+        .pg-submenu > .pg-menu:not(:popover-open) > :is([popovertargetaction="hide"], hr:has(+ [popovertargetaction="hide"])) {
+          display: none;
+        }
+      }
+    }
+
+    /* When neither axis has room, keep the scrollable menu near its invoker. */
+    @position-try --pg-menu-fit {
       position-area: none;
       inset: 0;
-      margin: auto;
-      inline-size: min(28rem, calc(100dvi - 2rem));
+      margin: var(--pg-space-1);
+      place-self: anchor-center;
+    }
+
+    /* General popovers keep their centered layout on short and narrow screens. */
+    @media (height >= 44rem) and (width >= 30rem) {
+      [popover].pg-popover-anchor {
+        position-anchor: auto;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline, block-end span-all, block-start span-all,
+          --pg-popover-center;
+        inset: auto;
+        margin: var(--pg-space-2);
+        inline-size: max-content;
+        max-inline-size: min(24rem, calc(100dvi - 2rem));
+        max-block-size: calc(100dvb - 2rem);
+      }
+
+      /* Detach the centered fallback so scrolling the page cannot pull it off screen. */
+      @position-try --pg-popover-center {
+        position-anchor: none;
+        position-area: none;
+        inset: 0;
+        margin: auto;
+        inline-size: min(28rem, calc(100dvi - 2rem));
+      }
     }
   }
 
   /* Animate native top-layer transitions without changing their open state.
    * The discrete display and overlay transitions retain the closing surface only
-   * for the fade; explicit hidden states and reduced-motion mode stay immediate.
+   * for the fade. Explicit hidden states and reduced-motion mode stay immediate.
    */
   @media (prefers-reduced-motion: no-preference) {
     @supports (transition-behavior: allow-discrete) and (overlay: auto) {
-      :where(dialog, [popover]):where(:not([hidden], .pg-hidden)) {
+      :where(dialog, [popover]):where(:not([hidden])) {
         opacity: 0;
         transition:
           opacity var(--pg-duration-normal) var(--pg-easing),
@@ -1313,17 +1423,17 @@
           overlay var(--pg-duration-normal) allow-discrete;
       }
 
-      :where(dialog[open], [popover]:popover-open):where(:not([hidden], .pg-hidden)) {
+      :where(dialog[open], [popover]:popover-open):where(:not([hidden])) {
         opacity: 1;
       }
 
       @starting-style {
-        :where(dialog[open], [popover]:popover-open):where(:not([hidden], .pg-hidden)) {
+        :where(dialog[open], [popover]:popover-open):where(:not([hidden])) {
           opacity: 0;
         }
       }
 
-      dialog:not([hidden], .pg-hidden)::backdrop {
+      dialog:not([hidden])::backdrop {
         background-color: transparent;
         transition:
           background-color var(--pg-duration-normal) var(--pg-easing),
@@ -1331,12 +1441,12 @@
           overlay var(--pg-duration-normal) allow-discrete;
       }
 
-      dialog[open]:not([hidden], .pg-hidden)::backdrop {
+      dialog[open]:not([hidden])::backdrop {
         background-color: rgb(0 0 0 / 0.5);
       }
 
       @starting-style {
-        dialog[open]:not([hidden], .pg-hidden)::backdrop {
+        dialog[open]:not([hidden])::backdrop {
           background-color: transparent;
         }
       }
@@ -1344,83 +1454,202 @@
   }
 
   /* ----------------------------------------------------------------------------------------------
-   * Forced-colors adaptations
+   * Tables and data displays
    *
-   * Restore the native select arrow and explicit platform-colored borders or outlines where 
-   * background colors and shadows may be suppressed by the browser.
+   * Tables in pg-scroll keep their natural width by default. Choose wrapping for prose
+   * or a fixed layout for predictable columns. Sticky headers follow the viewport when
+   * the page scrolls, or the nearest scroll container when the table scrolls inside one.
    * ---------------------------------------------------------------------------------------------- */
-  @media (forced-colors: active) {
-    select:not([multiple]):not([size]:not([size="1"]):not([size="0"])) {
-      appearance: auto;
-      background-image: none;
-      padding-inline-end: 0.7rem;
-    }
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
 
-    /* Keep selected borders distinct from the focused label's outline. */
-    .pg-theme-switch>label:has(> input:checked) {
-      border-color: Highlight;
-    }
+  caption {
+    text-align: start;
+    padding-block: var(--pg-space-2);
+  }
 
-    .pg-theme-switch>label:focus-within,
-    .pg-tabs>input[type="radio"]:focus+label {
-      outline-color: Highlight;
-    }
+  :where(th, td) {
+    padding: 0.65rem var(--pg-space-3);
+    border-block-end: 1px solid var(--pg-border);
+    text-align: start;
+    vertical-align: top;
+  }
 
-    :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button) {
-      border-color: ButtonText;
-    }
+  :where(thead, tfoot) > tr > :where(th, td) {
+    background: var(--pg-surface-muted);
+    font-weight: 650;
+  }
 
-    .pg-selection-list {
-      border-color: ButtonText;
-    }
+  /* Retain a separator between adjacent bodies and above the footer. */
+  :where(:is(tbody, tfoot):last-child > tr:last-child > :is(th, td)) {
+    border-block-end: 0;
+  }
 
-    .pg-selection-list>:is(button[aria-pressed="true"], label:has(> input:checked)) {
-      border-color: Highlight;
-    }
+  .pg-scroll > table:where(:not(.pg-table-wrap, .pg-table-fixed)) {
+    min-inline-size: max-content;
+  }
 
-    .pg-selection-list>button:focus-visible {
-      outline-color: Highlight;
-      outline-offset: -4px;
-    }
+  .pg-table-wrap,
+  .pg-table-fixed {
+    overflow-wrap: anywhere;
+  }
 
-    .pg-tabs>input:checked+label {
-      border-block-end-color: Highlight;
-    }
+  .pg-table-fixed {
+    table-layout: fixed;
+  }
 
-    .pg-panel {
-      box-shadow: none;
-    }
+  /* Keep multi-row headers together and cover rows passing underneath. */
+  .pg-table-sticky-head > thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--pg-surface-muted);
+  }
 
-    .pg-note {
-      border-inline-start-color: CanvasText;
-    }
+  .pg-table-striped > tbody > tr:nth-child(even) {
+    background: var(--pg-surface-muted);
+  }
 
-    .pg-badge {
-      border-color: CanvasText;
+  @media (hover: hover) {
+    .pg-table-hover > tbody > tr:hover {
+      background: color-mix(in srgb, var(--pg-accent) 12%, var(--pg-surface));
     }
+  }
+
+  .pg-table-bordered > :where(thead, tbody, tfoot) > tr > :where(th, td) {
+    border: 1px solid var(--pg-border);
+  }
+
+  .pg-table-compact > :where(thead, tbody, tfoot) > tr > :where(th, td) {
+    padding: 0.35rem var(--pg-space-2);
+  }
+
+  /* Align numeric values consistently using tabular figures and logical end alignment. */
+  .pg-numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Preserve native progress and meter rendering with a common track size. */
+  :where(progress, meter) {
+    inline-size: 100%;
+    block-size: 0.85rem;
+    vertical-align: middle;
   }
 
   /* ----------------------------------------------------------------------------------------------
-   * Field descriptions
+   * Code editors and output
    *
-   * Help and error messages are visual styles only. Associate descriptive text with its control 
-   * using aria-describedby where appropriate.
+   * Source and output panes share their initial height, indentation and text metrics.
+   * Use the automatic output variant for short results that may grow.
    * ---------------------------------------------------------------------------------------------- */
-  .pg-field-help {
-    color: var(--pg-muted);
-    font-size: 0.875rem;
+  textarea.pg-code-editor,
+  pre.pg-code-output,
+  pre.pg-code-output-auto {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    block-size: var(--pg-code-block-size);
+    padding: var(--pg-code-padding);
+    font-family: var(--pg-font-mono);
+    font-size: var(--pg-code-font-size);
+    line-height: var(--pg-code-line-height);
+    white-space: pre;
+    overflow-wrap: normal;
+    tab-size: var(--pg-code-tab-size);
+    overflow: auto;
   }
 
-  .pg-field-error {
-    color: var(--pg-invalid);
-    font-size: 0.875rem;
-    font-weight: 600;
+  textarea.pg-code-editor {
+    min-block-size: var(--pg-code-editor-min-size);
+    resize: vertical;
+  }
+
+  pre.pg-code-output-auto {
+    block-size: auto;
+    min-block-size: var(--pg-code-output-min-size);
+    max-block-size: var(--pg-code-output-max-size);
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Content and media previews
+   *
+   * Center general content and fit media within a frame. A direct child paragraph
+   * serves as the empty state. Hide it with the hidden attribute when media loads.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-preview,
+  .pg-preview-media {
+    display: grid;
+    place-items: center;
+    min-block-size: 10rem;
+    min-inline-size: 0;
+    padding: var(--pg-space, var(--pg-space-4));
+    background: var(--pg-surface-muted);
+    border: 1px dashed var(--pg-control-border);
+    border-radius: var(--pg-radius);
+    overflow: auto;
+    text-align: center;
+  }
+
+  .pg-preview > :not(:where(dialog, [popover])),
+  .pg-preview-media > :not(:where(dialog, [popover])) {
+    max-inline-size: 100%;
+    margin-block: 0;
+  }
+
+  /* Reserve the preview area before media loads and scale its contents to fit. */
+  .pg-preview-media {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-block-size: 0;
+    aspect-ratio: var(--pg-preview-media-ratio);
+    padding: 0;
+    background: var(--pg-surface);
+    border-style: solid;
+    overflow: hidden;
+  }
+
+  .pg-preview-media > :where(img, canvas, svg, video) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    object-fit: contain;
+  }
+
+  /* Give text placeholders a preferred frame size without constraining their content.
+   * The empty grid item supplies the aspect ratio; longer text can grow the same track.
+   */
+  .pg-preview-media:has(> p:not([hidden])) {
+    aspect-ratio: auto;
+    grid-template-rows: auto;
+
+    &::before {
+      content: "";
+      grid-area: 1 / 1;
+      inline-size: 100%;
+      aspect-ratio: var(--pg-preview-media-ratio);
+      pointer-events: none;
+    }
+  }
+
+  .pg-preview-media > p {
+    grid-area: 1 / 1;
+    padding: var(--pg-space-4);
+    background: var(--pg-surface);
+    border-radius: var(--pg-control-radius);
+    overflow-wrap: anywhere;
+    min-inline-size: 0;
   }
 
   /* ----------------------------------------------------------------------------------------------
    * Skip navigation
    *
-   * The link remains available to keyboard and assistive-technology users and becomes visible when 
+   * The link remains available to keyboard and assistive-technology users and becomes visible when
    * focused. Its target should be the main content or another landmark.
    * ---------------------------------------------------------------------------------------------- */
   .pg-skip-link {
@@ -1443,7 +1672,80 @@
     inset-block-end: 100%;
   }
 
+  /* ----------------------------------------------------------------------------------------------
+   * Forced-colors adaptations
+   *
+   * Restore the native select arrow and explicit platform-colored borders or outlines where
+   * background colors and shadows may be suppressed by the browser.
+   * ---------------------------------------------------------------------------------------------- */
   @media (forced-colors: active) {
+    select:not([multiple]):not([size]:not([size="1"]):not([size="0"])) {
+      appearance: auto;
+      background-image: none;
+      padding-inline-end: 0.7rem;
+    }
+
+    /* Keep selected borders distinct from the focused label's outline. */
+    .pg-theme-switch > label:has(> input:checked) {
+      border-color: Highlight;
+    }
+
+    .pg-theme-switch > label:has(> input[type="radio"]:focus-visible),
+    .pg-tabs > input[type="radio"]:focus-visible + label {
+      outline-color: Highlight;
+    }
+
+    :where(button, input[type="button"], input[type="reset"], input[type="submit"], .pg-button) {
+      border-color: ButtonText;
+    }
+
+    .pg-selection-list,
+    .pg-menu,
+    .pg-menu > hr {
+      border-color: ButtonText;
+    }
+
+    :is(.pg-menu, .pg-submenu) > :is(button:disabled, a:not([href])) {
+      color: GrayText;
+      border-color: GrayText;
+    }
+
+    /* Preserve the diagonal stroke in the system's disabled text color. */
+    :is(.pg-menu, .pg-submenu) > :is(button:disabled, a:not([href]))::after {
+      forced-color-adjust: none;
+      color: GrayText;
+    }
+
+    .pg-menu .pg-menu-trigger:enabled:has(+ .pg-menu:is(:hover, :popover-open)) {
+      border-color: Highlight;
+    }
+
+    .pg-selection-list > :is(button[aria-pressed="true"], label:has(> input:checked)) {
+      border-color: Highlight;
+    }
+
+    :is(.pg-menu, .pg-submenu) > :is(button, a):focus-visible,
+    .pg-selection-list > button:focus-visible {
+      outline-color: Highlight;
+      outline-offset: -4px;
+    }
+
+    .pg-tabs > input:checked + label {
+      border-block-end-color: Highlight;
+    }
+
+    .pg-panel {
+      box-shadow: none;
+    }
+
+    .pg-note {
+      border-inline-start-color: CanvasText;
+    }
+
+    .pg-badge {
+      border-color: CanvasText;
+    }
+
     .pg-skip-link {
       border-color: LinkText;
     }
@@ -1455,7 +1757,7 @@
   /* ----------------------------------------------------------------------------------------------
    * Page shell
    *
-   * Direct body landmarks and reusable pg-container elements share the same width constraint and 
+   * Direct body landmarks and reusable pg-container elements share the same width constraint and
    * fluid horizontal gutters.
    * ---------------------------------------------------------------------------------------------- */
   :where(body > header, body > main, body > footer, .pg-container) {
@@ -1465,17 +1767,17 @@
     min-inline-size: 0;
   }
 
-  body>header {
+  body > header {
     padding-block: 1.25rem;
   }
 
   /* Grow the main landmark so the footer follows short content at the viewport bottom. */
-  body>main {
+  body > main {
     flex: 1;
     padding-block: 1.5rem 2.5rem;
   }
 
-  body>footer {
+  body > footer {
     padding-block: 1.25rem;
     color: var(--pg-muted);
     font-size: 0.875rem;
@@ -1486,20 +1788,18 @@
    * for centering or anchor positioning, even when placed inside a layout container.
    */
   :where(body > header, body > main, body > footer, .pg-panel, .pg-note, .pg-preview,
-    .pg-preview-media)> :last-child:not(:where(dialog, [popover])) {
+    .pg-preview-media) > :last-child:not(:where(dialog, [popover])) {
     margin-block-end: 0;
   }
 
   /* ----------------------------------------------------------------------------------------------
    * Flex layouts
    *
-   * Use stack for a vertical sequence, inline for wrapping horizontal content, toolbar for 
-   * distributed controls and actions for grouped, start-aligned actions.
+   * Use pg-stack for vertical content and pg-inline for a wrapping row. Combine
+   * pg-inline with pg-gap-3 for groups of controls.
    * ---------------------------------------------------------------------------------------------- */
   .pg-stack,
-  .pg-inline,
-  .pg-toolbar,
-  .pg-actions {
+  .pg-inline {
     display: flex;
     gap: var(--pg-gap);
     min-inline-size: 0;
@@ -1509,35 +1809,20 @@
     flex-direction: column;
   }
 
-  .pg-inline,
-  .pg-toolbar,
-  .pg-actions {
+  .pg-inline {
     flex-wrap: wrap;
     align-items: center;
-  }
-
-  .pg-toolbar,
-  .pg-actions {
-    gap: 0.6rem 0.75rem;
-  }
-
-  .pg-toolbar {
-    justify-content: space-between;
-  }
-
-  .pg-actions {
-    justify-content: flex-start;
   }
 
   /* ----------------------------------------------------------------------------------------------
    * Intrinsic grid layouts
    *
-   * Columns are derived from the available container width rather than fixed viewport breakpoints. 
-   * min(100%, ...) prevents the minimum track size from causing overflow.
+   * Columns adapt to the available width. Each grid reads its own minimum so nested
+   * grids keep their preferred column sizes. min(100%, ...) lets a single column shrink.
    * ---------------------------------------------------------------------------------------------- */
   .pg-grid,
-  .pg-split,
-  .pg-form-grid {
+  .pg-grid-compact,
+  .pg-stat-grid {
     display: grid;
     gap: var(--pg-gap);
     align-items: start;
@@ -1548,76 +1833,122 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-grid-min)), 1fr));
   }
 
-  /* Split uses a wider preferred minimum for two sections and stacks when necessary. */
-  .pg-split {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-split-min)), 1fr));
+  .pg-grid-compact {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-grid-compact-min)), 1fr));
   }
 
-  /* Form grids use a smaller preferred minimum for individual fields. */
-  .pg-form-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-form-grid-min)), 1fr));
-  }
-
-  /* Allow each pane to fill a row when there is too little space for both panes.
-   * Exclude a fieldset's legend when identifying the first and subsequent panes.
-   */
-  .pg-master-detail {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--pg-gap);
-    min-inline-size: 0;
-  }
-
-  .pg-master-detail>:not(legend, dialog, [popover]) {
-    flex: 1 1 var(--pg-master-detail-master-min);
-    min-inline-size: 0;
-    max-inline-size: 100%;
-  }
-
-  .pg-master-detail>:not(legend, dialog, [popover])~:not(legend, dialog, [popover]) {
-    flex: 2 1 var(--pg-master-detail-detail-min);
-  }
-
-  /* Keep each term and value together as columns reflow in a description list. */
-  .pg-stat-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-stat-grid-min)), 1fr));
-    align-items: start;
-    gap: var(--pg-space-2);
-    min-inline-size: 0;
-    margin: 0;
-  }
-
-  .pg-stat-grid>div {
-    min-inline-size: 0;
-  }
-
-  .pg-stat-grid>div>dt {
-    color: var(--pg-muted);
-    font-size: 0.875rem;
-    font-weight: 450;
-  }
-
-  .pg-stat-grid>div>dd {
-    margin: 0;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-  }
-
-  /* Center grid items on both axes. */
+  /* ----------------------------------------------------------------------------------------------
+   * Centered content
+   *
+   * Center each item on both axes within its grid cell.
+   * ---------------------------------------------------------------------------------------------- */
   .pg-center {
     display: grid;
     place-items: center;
     min-inline-size: 0;
   }
 
-  /* Reset direct child block margins so the gap controls spacing between layout items. */
-  :where(.pg-stack, .pg-inline, .pg-grid, .pg-split, .pg-form-grid, .pg-center,
-    .pg-master-detail, .pg-toolbar, .pg-actions)> :not(:where(dialog, [popover])) {
+  /* ----------------------------------------------------------------------------------------------
+   * Shared layout item defaults
+   *
+   * Let flex and grid items shrink and use the container gap for spacing. Preserve the
+   * margins that position native dialogs and popovers.
+   * ---------------------------------------------------------------------------------------------- */
+  :where(.pg-stack, .pg-inline, .pg-grid, .pg-grid-compact, .pg-center) > :not(:where(dialog, [popover])),
+  .pg-field > :not(:where(dialog, [popover])) {
     min-inline-size: 0;
     margin-block: 0;
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Description lists
+   *
+   * Use direct dt/dd pairs or group each pair in a div. Stack by default, then place
+   * values beside their terms when the list itself has enough space.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-description-list {
+    --pg-description-list-padding: var(--pg-space-2);
+    container: pg-description / inline-size;
+    display: grid;
+    grid-template-columns: min(36%, 12rem) minmax(0, 1fr);
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .pg-description-list-compact {
+    --pg-description-list-padding: var(--pg-space-1);
+  }
+
+  .pg-description-list > div {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  :is(.pg-description-list, .pg-description-list > div) > :is(dt, dd) {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  :is(.pg-description-list, .pg-description-list > div) > dt {
+    padding-block-start: var(--pg-description-list-padding);
+  }
+
+  :is(.pg-description-list, .pg-description-list > div) > dd {
+    padding-block-end: var(--pg-description-list-padding);
+  }
+
+  /* Separate rows only when another visible pair precedes them. */
+  .pg-description-list-bordered > :not([hidden]) ~ :where(div, dt) {
+    border-block-start: 1px solid var(--pg-border);
+  }
+
+  @container pg-description (inline-size >= 24rem) {
+    :is(.pg-description-list, .pg-description-list > div) > dt {
+      grid-column: 1;
+      padding-inline-end: var(--pg-space-4);
+      padding-block-end: var(--pg-description-list-padding);
+    }
+
+    :is(.pg-description-list, .pg-description-list > div) > dd {
+      grid-column: 2;
+      padding-block-start: var(--pg-description-list-padding);
+    }
+
+    /* Continue the separator across both columns of an ungrouped pair. */
+    .pg-description-list-bordered > dd:not([hidden]) ~ dt + dd {
+      border-block-start: 1px solid var(--pg-border);
+    }
+  }
+
+  /* ----------------------------------------------------------------------------------------------
+   * Statistics grid
+   *
+   * Wrap each term and value in a div so they stay together as columns reflow.
+   * ---------------------------------------------------------------------------------------------- */
+  .pg-stat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pg-stat-grid-min)), 1fr));
+    gap: var(--pg-space-2);
+    margin: 0;
+  }
+
+  .pg-stat-grid > div {
+    min-inline-size: 0;
+  }
+
+  .pg-stat-grid > div > dt {
+    color: var(--pg-muted);
+    font-size: 0.875rem;
+    font-weight: 450;
+  }
+
+  .pg-stat-grid > div > dd {
+    margin: 0;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
   }
 
   /* ----------------------------------------------------------------------------------------------
@@ -1627,18 +1958,17 @@
    * ---------------------------------------------------------------------------------------------- */
   .pg-field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
     gap: 0.35rem;
     min-inline-size: 0;
-  }
-
-  .pg-field> :not(:where(dialog, [popover])) {
-    margin-block: 0;
   }
 
   /* ----------------------------------------------------------------------------------------------
    * Overflow container
    *
-   * Contain wide or tall content in a scrollable region without enlarging its parent.
+   * Wide content scrolls horizontally. For vertical scrolling, constrain the block size
+   * of the scroll region, for example with max-block-size.
    * ---------------------------------------------------------------------------------------------- */
   .pg-scroll {
     overflow: auto;
@@ -1683,6 +2013,14 @@
     flex-grow: 1;
   }
 
+  .pg-grow-0 {
+    flex-grow: 0;
+  }
+
+  .pg-shrink {
+    flex-shrink: 1;
+  }
+
   .pg-shrink-0 {
     flex-shrink: 0;
   }
@@ -1690,8 +2028,9 @@
   /* ----------------------------------------------------------------------------------------------
    * Grid utilities
    *
-   * Explicit column counts override intrinsic tracks. Span utilities position items within the 
-   * chosen grid; pg-col-span-full occupies all explicit columns.
+   * Explicit column counts override intrinsic tracks. Span utilities position items within the
+   * chosen grid. Use numbered spans with enough explicit columns. In auto-fit grids an
+   * oversized span creates implicit tracks, so use pg-col-span-full for a full row.
    * ---------------------------------------------------------------------------------------------- */
   .pg-cols-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -1762,6 +2101,10 @@
     align-items: flex-end;
   }
 
+  .pg-align-baseline {
+    align-items: baseline;
+  }
+
   .pg-align-stretch {
     align-items: stretch;
   }
@@ -1776,6 +2119,10 @@
 
   .pg-self-end {
     align-self: flex-end;
+  }
+
+  .pg-self-baseline {
+    align-self: baseline;
   }
 
   .pg-self-stretch {
@@ -1824,6 +2171,14 @@
     min-inline-size: 0;
   }
 
+  .pg-min-h-0 {
+    min-block-size: 0;
+  }
+
+  .pg-max-w-full {
+    max-inline-size: 100%;
+  }
+
   .pg-overflow-auto {
     overflow: auto;
   }
@@ -1849,13 +2204,28 @@
     container: pg / inline-size;
   }
 
-  /* A single responsive helper for toolbars, action rows or other flex layouts.
-   * Existing wrapping behavior remains the fallback when container queries are unavailable.
+  /* The container shorthand above replaces the list's name. Keep both names so the
+   * list can align its terms and values while descendants can still query pg.
+   */
+  .pg-description-list.pg-query-container {
+    container-name: pg-description pg;
+  }
+
+  /* Stack flex rows and grids below the same container width. Keep these rules after
+   * the column and span utilities so wider layouts resume automatically at 24rem.
    */
   @container pg (inline-size < 24rem) {
     .pg-stack-narrow {
       flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
       align-items: stretch;
+    }
+
+    /* A multi-column span would create implicit tracks. Reset only direct items so
+     * nested grids retain their own column placement.
+     */
+    .pg-stack-narrow > * {
+      grid-column: auto;
     }
   }
 
@@ -1876,9 +2246,25 @@
     text-align: end;
   }
 
-  /* Opt into higher-quality wrapping for prose without affecting code or long lists. */
+  /* Apply directly to prose. Descendants inherit the wrapping style. */
   .pg-text-pretty {
     text-wrap: pretty;
+  }
+
+  .pg-text-break {
+    overflow-wrap: anywhere;
+  }
+
+  .pg-text-nowrap,
+  .pg-truncate {
+    white-space: nowrap;
+  }
+
+  /* Put this on a constrained block or flex item. Keep the full text in the document. */
+  .pg-truncate {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .pg-text-pre {
@@ -1915,19 +2301,20 @@
     color: var(--pg-muted);
   }
 
-  .pg-text-success {
+  /* Share status colors across text, notes and badges. */
+  .pg-success {
     color: var(--pg-success);
   }
 
-  .pg-text-error {
+  .pg-error {
     color: var(--pg-error);
   }
 
-  .pg-text-warning {
+  .pg-warning {
     color: var(--pg-warning);
   }
 
-  .pg-text-info {
+  .pg-info {
     color: var(--pg-info);
   }
 
@@ -1975,16 +2362,12 @@
   }
 
   /* ----------------------------------------------------------------------------------------------
-   * Visibility utilities
+   * Visually hidden content
    *
-   * pg-hidden removes content from layout and normally from the accessibility tree.
-   * pg-visually-hidden clips content visually while retaining it for assistive technology.
+   * Use the native hidden attribute to hide content from everyone. Use pg-visually-hidden
+   * for supplementary text that should remain available to assistive technology.
    * Do not visually hide a focusable control without providing a visible focus indication.
-   * -------------------------------------------------------------------------- */
-  .pg-hidden {
-    display: none !important;
-  }
-
+   * ---------------------------------------------------------------------------------------------- */
   .pg-visually-hidden {
     position: absolute;
     inline-size: 1px;
@@ -2001,461 +2384,141 @@
    * Spacing utilities
    *
    * Numeric utilities use the shared spacing scale (0 through 6). The x/y names map
-   * to inline/block axes; s/e and t/b map to logical start/end edges.
-   * Source order is intentional: within each numeric family, all-edge rules precede
-   * axis rules, which precede individual edge rules.
-   * -------------------------------------------------------------------------- */
-  /* Padding: all edges, axes, then individual edges. */
-  .pg-p-0 {
-    padding: var(--pg-space-0);
-  }
-
-  .pg-p-1 {
-    padding: var(--pg-space-1);
-  }
-
-  .pg-p-2 {
-    padding: var(--pg-space-2);
-  }
-
-  .pg-p-3 {
-    padding: var(--pg-space-3);
-  }
-
-  .pg-p-4 {
-    padding: var(--pg-space-4);
-  }
-
-  .pg-p-5 {
-    padding: var(--pg-space-5);
-  }
-
-  .pg-p-6 {
-    padding: var(--pg-space-6);
-  }
-
-  .pg-px-0 {
-    padding-inline: var(--pg-space-0);
-  }
-
-  .pg-px-1 {
-    padding-inline: var(--pg-space-1);
-  }
-
-  .pg-px-2 {
-    padding-inline: var(--pg-space-2);
-  }
-
-  .pg-px-3 {
-    padding-inline: var(--pg-space-3);
-  }
-
-  .pg-px-4 {
-    padding-inline: var(--pg-space-4);
-  }
-
-  .pg-px-5 {
-    padding-inline: var(--pg-space-5);
-  }
-
-  .pg-px-6 {
-    padding-inline: var(--pg-space-6);
-  }
-
-  .pg-py-0 {
-    padding-block: var(--pg-space-0);
-  }
-
-  .pg-py-1 {
-    padding-block: var(--pg-space-1);
-  }
-
-  .pg-py-2 {
-    padding-block: var(--pg-space-2);
-  }
-
-  .pg-py-3 {
-    padding-block: var(--pg-space-3);
-  }
-
-  .pg-py-4 {
-    padding-block: var(--pg-space-4);
-  }
-
-  .pg-py-5 {
-    padding-block: var(--pg-space-5);
-  }
-
-  .pg-py-6 {
-    padding-block: var(--pg-space-6);
-  }
-
-  .pg-ps-0 {
-    padding-inline-start: var(--pg-space-0);
-  }
-
-  .pg-ps-1 {
-    padding-inline-start: var(--pg-space-1);
-  }
-
-  .pg-ps-2 {
-    padding-inline-start: var(--pg-space-2);
-  }
-
-  .pg-ps-3 {
-    padding-inline-start: var(--pg-space-3);
-  }
-
-  .pg-ps-4 {
-    padding-inline-start: var(--pg-space-4);
-  }
-
-  .pg-ps-5 {
-    padding-inline-start: var(--pg-space-5);
-  }
-
-  .pg-ps-6 {
-    padding-inline-start: var(--pg-space-6);
-  }
-
-  .pg-pe-0 {
-    padding-inline-end: var(--pg-space-0);
-  }
-
-  .pg-pe-1 {
-    padding-inline-end: var(--pg-space-1);
-  }
-
-  .pg-pe-2 {
-    padding-inline-end: var(--pg-space-2);
-  }
-
-  .pg-pe-3 {
-    padding-inline-end: var(--pg-space-3);
-  }
-
-  .pg-pe-4 {
-    padding-inline-end: var(--pg-space-4);
-  }
-
-  .pg-pe-5 {
-    padding-inline-end: var(--pg-space-5);
-  }
-
-  .pg-pe-6 {
-    padding-inline-end: var(--pg-space-6);
-  }
-
-  .pg-pt-0 {
-    padding-block-start: var(--pg-space-0);
-  }
-
-  .pg-pt-1 {
-    padding-block-start: var(--pg-space-1);
-  }
-
-  .pg-pt-2 {
-    padding-block-start: var(--pg-space-2);
-  }
-
-  .pg-pt-3 {
-    padding-block-start: var(--pg-space-3);
-  }
-
-  .pg-pt-4 {
-    padding-block-start: var(--pg-space-4);
-  }
-
-  .pg-pt-5 {
-    padding-block-start: var(--pg-space-5);
-  }
-
-  .pg-pt-6 {
-    padding-block-start: var(--pg-space-6);
-  }
-
-  .pg-pb-0 {
-    padding-block-end: var(--pg-space-0);
-  }
-
-  .pg-pb-1 {
-    padding-block-end: var(--pg-space-1);
-  }
-
-  .pg-pb-2 {
-    padding-block-end: var(--pg-space-2);
-  }
-
-  .pg-pb-3 {
-    padding-block-end: var(--pg-space-3);
-  }
-
-  .pg-pb-4 {
-    padding-block-end: var(--pg-space-4);
-  }
-
-  .pg-pb-5 {
-    padding-block-end: var(--pg-space-5);
-  }
-
-  .pg-pb-6 {
-    padding-block-end: var(--pg-space-6);
-  }
-
-  /* Margin: all edges, axes, then individual edges. */
-  .pg-m-0 {
-    margin: var(--pg-space-0);
-  }
-
-  .pg-m-1 {
-    margin: var(--pg-space-1);
-  }
-
-  .pg-m-2 {
-    margin: var(--pg-space-2);
-  }
-
-  .pg-m-3 {
-    margin: var(--pg-space-3);
-  }
-
-  .pg-m-4 {
-    margin: var(--pg-space-4);
-  }
-
-  .pg-m-5 {
-    margin: var(--pg-space-5);
-  }
-
-  .pg-m-6 {
-    margin: var(--pg-space-6);
-  }
-
-  .pg-mx-0 {
-    margin-inline: var(--pg-space-0);
-  }
-
-  .pg-mx-1 {
-    margin-inline: var(--pg-space-1);
-  }
-
-  .pg-mx-2 {
-    margin-inline: var(--pg-space-2);
-  }
-
-  .pg-mx-3 {
-    margin-inline: var(--pg-space-3);
-  }
-
-  .pg-mx-4 {
-    margin-inline: var(--pg-space-4);
-  }
-
-  .pg-mx-5 {
-    margin-inline: var(--pg-space-5);
-  }
-
-  .pg-mx-6 {
-    margin-inline: var(--pg-space-6);
-  }
-
-  .pg-my-0 {
-    margin-block: var(--pg-space-0);
-  }
-
-  .pg-my-1 {
-    margin-block: var(--pg-space-1);
-  }
-
-  .pg-my-2 {
-    margin-block: var(--pg-space-2);
-  }
-
-  .pg-my-3 {
-    margin-block: var(--pg-space-3);
-  }
-
-  .pg-my-4 {
-    margin-block: var(--pg-space-4);
-  }
-
-  .pg-my-5 {
-    margin-block: var(--pg-space-5);
-  }
-
-  .pg-my-6 {
-    margin-block: var(--pg-space-6);
-  }
-
-  .pg-ms-0 {
-    margin-inline-start: var(--pg-space-0);
-  }
-
-  .pg-ms-1 {
-    margin-inline-start: var(--pg-space-1);
-  }
-
-  .pg-ms-2 {
-    margin-inline-start: var(--pg-space-2);
-  }
-
-  .pg-ms-3 {
-    margin-inline-start: var(--pg-space-3);
-  }
-
-  .pg-ms-4 {
-    margin-inline-start: var(--pg-space-4);
-  }
-
-  .pg-ms-5 {
-    margin-inline-start: var(--pg-space-5);
-  }
-
-  .pg-ms-6 {
-    margin-inline-start: var(--pg-space-6);
-  }
-
-  .pg-me-0 {
-    margin-inline-end: var(--pg-space-0);
-  }
-
-  .pg-me-1 {
-    margin-inline-end: var(--pg-space-1);
-  }
-
-  .pg-me-2 {
-    margin-inline-end: var(--pg-space-2);
-  }
-
-  .pg-me-3 {
-    margin-inline-end: var(--pg-space-3);
-  }
-
-  .pg-me-4 {
-    margin-inline-end: var(--pg-space-4);
-  }
-
-  .pg-me-5 {
-    margin-inline-end: var(--pg-space-5);
-  }
-
-  .pg-me-6 {
-    margin-inline-end: var(--pg-space-6);
-  }
-
-  .pg-mt-0 {
-    margin-block-start: var(--pg-space-0);
-  }
-
-  .pg-mt-1 {
-    margin-block-start: var(--pg-space-1);
-  }
-
-  .pg-mt-2 {
-    margin-block-start: var(--pg-space-2);
-  }
-
-  .pg-mt-3 {
-    margin-block-start: var(--pg-space-3);
-  }
-
-  .pg-mt-4 {
-    margin-block-start: var(--pg-space-4);
-  }
-
-  .pg-mt-5 {
-    margin-block-start: var(--pg-space-5);
-  }
-
-  .pg-mt-6 {
-    margin-block-start: var(--pg-space-6);
-  }
-
-  .pg-mb-0 {
-    margin-block-end: var(--pg-space-0);
-  }
-
-  .pg-mb-1 {
-    margin-block-end: var(--pg-space-1);
-  }
-
-  .pg-mb-2 {
-    margin-block-end: var(--pg-space-2);
-  }
-
-  .pg-mb-3 {
-    margin-block-end: var(--pg-space-3);
-  }
-
-  .pg-mb-4 {
-    margin-block-end: var(--pg-space-4);
-  }
-
-  .pg-mb-5 {
-    margin-block-end: var(--pg-space-5);
-  }
-
-  .pg-mb-6 {
-    margin-block-end: var(--pg-space-6);
-  }
+   * to the inline/block axes. The s/e and t/b names map to the corresponding logical
+   * edges. Within each family, axis rules override all-edge rules and individual
+   * edges override axis rules.
+   * ---------------------------------------------------------------------------------------------- */
+  /* Padding */
+  .pg-p-0 { padding: var(--pg-space-0); }
+  .pg-p-1 { padding: var(--pg-space-1); }
+  .pg-p-2 { padding: var(--pg-space-2); }
+  .pg-p-3 { padding: var(--pg-space-3); }
+  .pg-p-4 { padding: var(--pg-space-4); }
+  .pg-p-5 { padding: var(--pg-space-5); }
+  .pg-p-6 { padding: var(--pg-space-6); }
+
+  .pg-px-0 { padding-inline: var(--pg-space-0); }
+  .pg-px-1 { padding-inline: var(--pg-space-1); }
+  .pg-px-2 { padding-inline: var(--pg-space-2); }
+  .pg-px-3 { padding-inline: var(--pg-space-3); }
+  .pg-px-4 { padding-inline: var(--pg-space-4); }
+  .pg-px-5 { padding-inline: var(--pg-space-5); }
+  .pg-px-6 { padding-inline: var(--pg-space-6); }
+
+  .pg-py-0 { padding-block: var(--pg-space-0); }
+  .pg-py-1 { padding-block: var(--pg-space-1); }
+  .pg-py-2 { padding-block: var(--pg-space-2); }
+  .pg-py-3 { padding-block: var(--pg-space-3); }
+  .pg-py-4 { padding-block: var(--pg-space-4); }
+  .pg-py-5 { padding-block: var(--pg-space-5); }
+  .pg-py-6 { padding-block: var(--pg-space-6); }
+
+  .pg-ps-0 { padding-inline-start: var(--pg-space-0); }
+  .pg-ps-1 { padding-inline-start: var(--pg-space-1); }
+  .pg-ps-2 { padding-inline-start: var(--pg-space-2); }
+  .pg-ps-3 { padding-inline-start: var(--pg-space-3); }
+  .pg-ps-4 { padding-inline-start: var(--pg-space-4); }
+  .pg-ps-5 { padding-inline-start: var(--pg-space-5); }
+  .pg-ps-6 { padding-inline-start: var(--pg-space-6); }
+
+  .pg-pe-0 { padding-inline-end: var(--pg-space-0); }
+  .pg-pe-1 { padding-inline-end: var(--pg-space-1); }
+  .pg-pe-2 { padding-inline-end: var(--pg-space-2); }
+  .pg-pe-3 { padding-inline-end: var(--pg-space-3); }
+  .pg-pe-4 { padding-inline-end: var(--pg-space-4); }
+  .pg-pe-5 { padding-inline-end: var(--pg-space-5); }
+  .pg-pe-6 { padding-inline-end: var(--pg-space-6); }
+
+  .pg-pt-0 { padding-block-start: var(--pg-space-0); }
+  .pg-pt-1 { padding-block-start: var(--pg-space-1); }
+  .pg-pt-2 { padding-block-start: var(--pg-space-2); }
+  .pg-pt-3 { padding-block-start: var(--pg-space-3); }
+  .pg-pt-4 { padding-block-start: var(--pg-space-4); }
+  .pg-pt-5 { padding-block-start: var(--pg-space-5); }
+  .pg-pt-6 { padding-block-start: var(--pg-space-6); }
+
+  .pg-pb-0 { padding-block-end: var(--pg-space-0); }
+  .pg-pb-1 { padding-block-end: var(--pg-space-1); }
+  .pg-pb-2 { padding-block-end: var(--pg-space-2); }
+  .pg-pb-3 { padding-block-end: var(--pg-space-3); }
+  .pg-pb-4 { padding-block-end: var(--pg-space-4); }
+  .pg-pb-5 { padding-block-end: var(--pg-space-5); }
+  .pg-pb-6 { padding-block-end: var(--pg-space-6); }
+
+  /* Margin */
+  .pg-m-0 { margin: var(--pg-space-0); }
+  .pg-m-1 { margin: var(--pg-space-1); }
+  .pg-m-2 { margin: var(--pg-space-2); }
+  .pg-m-3 { margin: var(--pg-space-3); }
+  .pg-m-4 { margin: var(--pg-space-4); }
+  .pg-m-5 { margin: var(--pg-space-5); }
+  .pg-m-6 { margin: var(--pg-space-6); }
+
+  .pg-mx-0 { margin-inline: var(--pg-space-0); }
+  .pg-mx-1 { margin-inline: var(--pg-space-1); }
+  .pg-mx-2 { margin-inline: var(--pg-space-2); }
+  .pg-mx-3 { margin-inline: var(--pg-space-3); }
+  .pg-mx-4 { margin-inline: var(--pg-space-4); }
+  .pg-mx-5 { margin-inline: var(--pg-space-5); }
+  .pg-mx-6 { margin-inline: var(--pg-space-6); }
+
+  .pg-my-0 { margin-block: var(--pg-space-0); }
+  .pg-my-1 { margin-block: var(--pg-space-1); }
+  .pg-my-2 { margin-block: var(--pg-space-2); }
+  .pg-my-3 { margin-block: var(--pg-space-3); }
+  .pg-my-4 { margin-block: var(--pg-space-4); }
+  .pg-my-5 { margin-block: var(--pg-space-5); }
+  .pg-my-6 { margin-block: var(--pg-space-6); }
+
+  .pg-ms-0 { margin-inline-start: var(--pg-space-0); }
+  .pg-ms-1 { margin-inline-start: var(--pg-space-1); }
+  .pg-ms-2 { margin-inline-start: var(--pg-space-2); }
+  .pg-ms-3 { margin-inline-start: var(--pg-space-3); }
+  .pg-ms-4 { margin-inline-start: var(--pg-space-4); }
+  .pg-ms-5 { margin-inline-start: var(--pg-space-5); }
+  .pg-ms-6 { margin-inline-start: var(--pg-space-6); }
+
+  .pg-me-0 { margin-inline-end: var(--pg-space-0); }
+  .pg-me-1 { margin-inline-end: var(--pg-space-1); }
+  .pg-me-2 { margin-inline-end: var(--pg-space-2); }
+  .pg-me-3 { margin-inline-end: var(--pg-space-3); }
+  .pg-me-4 { margin-inline-end: var(--pg-space-4); }
+  .pg-me-5 { margin-inline-end: var(--pg-space-5); }
+  .pg-me-6 { margin-inline-end: var(--pg-space-6); }
+
+  .pg-mt-0 { margin-block-start: var(--pg-space-0); }
+  .pg-mt-1 { margin-block-start: var(--pg-space-1); }
+  .pg-mt-2 { margin-block-start: var(--pg-space-2); }
+  .pg-mt-3 { margin-block-start: var(--pg-space-3); }
+  .pg-mt-4 { margin-block-start: var(--pg-space-4); }
+  .pg-mt-5 { margin-block-start: var(--pg-space-5); }
+  .pg-mt-6 { margin-block-start: var(--pg-space-6); }
+
+  .pg-mb-0 { margin-block-end: var(--pg-space-0); }
+  .pg-mb-1 { margin-block-end: var(--pg-space-1); }
+  .pg-mb-2 { margin-block-end: var(--pg-space-2); }
+  .pg-mb-3 { margin-block-end: var(--pg-space-3); }
+  .pg-mb-4 { margin-block-end: var(--pg-space-4); }
+  .pg-mb-5 { margin-block-end: var(--pg-space-5); }
+  .pg-mb-6 { margin-block-end: var(--pg-space-6); }
 
   /* Automatic margins follow numeric margins so they take precedence on shared edges.
    * They are useful for centering or pushing flex items toward the opposite edge.
    */
-  .pg-m-auto {
-    margin: auto;
-  }
-
-  .pg-mx-auto {
-    margin-inline: auto;
-  }
-
-  .pg-my-auto {
-    margin-block: auto;
-  }
-
-  .pg-ms-auto {
-    margin-inline-start: auto;
-  }
-
-  .pg-me-auto {
-    margin-inline-end: auto;
-  }
-
-  .pg-mt-auto {
-    margin-block-start: auto;
-  }
-
-  .pg-mb-auto {
-    margin-block-end: auto;
-  }
+  .pg-m-auto { margin: auto; }
+  .pg-mx-auto { margin-inline: auto; }
+  .pg-my-auto { margin-block: auto; }
+  .pg-ms-auto { margin-inline-start: auto; }
+  .pg-me-auto { margin-inline-end: auto; }
+  .pg-mt-auto { margin-block-start: auto; }
+  .pg-mb-auto { margin-block-end: auto; }
 
   /* Gap controls spacing between flex and grid items without adding outer margins. */
-  .pg-gap-0 {
-    gap: var(--pg-space-0);
-  }
-
-  .pg-gap-1 {
-    gap: var(--pg-space-1);
-  }
-
-  .pg-gap-2 {
-    gap: var(--pg-space-2);
-  }
-
-  .pg-gap-3 {
-    gap: var(--pg-space-3);
-  }
-
-  .pg-gap-4 {
-    gap: var(--pg-space-4);
-  }
-
-  .pg-gap-5 {
-    gap: var(--pg-space-5);
-  }
-
-  .pg-gap-6 {
-    gap: var(--pg-space-6);
-  }
+  .pg-gap-0 { gap: var(--pg-space-0); }
+  .pg-gap-1 { gap: var(--pg-space-1); }
+  .pg-gap-2 { gap: var(--pg-space-2); }
+  .pg-gap-3 { gap: var(--pg-space-3); }
+  .pg-gap-4 { gap: var(--pg-space-4); }
+  .pg-gap-5 { gap: var(--pg-space-5); }
+  .pg-gap-6 { gap: var(--pg-space-6); }
 }
